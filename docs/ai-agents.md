@@ -69,7 +69,7 @@ The four layers back each other up, so use as many as you can.
 session. A `PostToolUse` hook on the `Edit` and `Write` tools runs after every file the agent
 changes, and it gets the tool call as JSON on its standard input.
 
-The hook needs `open-java-format` on the `PATH`, see [Command line](get-started/command-line.md),
+The hook needs `open-java-format` on the `PATH`, see [Command line](get-started/command-line/index.md),
 and [`jq`](https://jqlang.org/), which takes the path of the file out of that JSON.
 
 ``` json title=".claude/settings.json"

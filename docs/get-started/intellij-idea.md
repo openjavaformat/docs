@@ -143,7 +143,7 @@ It is a setting of the IDE and works in any project, whether Maven, Gradle or ne
 
 ### A binary of your own
 
-To run another binary, such as one from the [command line](command-line.md) page, choose it in
+To run another binary, such as one from the [command line](command-line/index.md) page, choose it in
 **Binary** under **Native binary**. It takes the place of the embedded one; empty the field to go
 back to the embedded binary.
 

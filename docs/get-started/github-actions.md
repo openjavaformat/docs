@@ -81,7 +81,7 @@ Code scanning is free on public repositories; a private repository needs GitHub 
 ## Fix what the check found
 
 Run the formatter locally with the same version, then commit the result. See
-[Command line](command-line.md) for the download.
+[Command line](command-line/index.md) for the download.
 
 ``` sh
 open-java-format --replace path/to/File.java

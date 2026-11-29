@@ -155,9 +155,10 @@ on the [Maven plugin](get-started/maven.md) page.
 ### On the command line
 
 Every [release](https://github.com/openjavaformat/open-java-format/releases/latest) carries native
-binaries for Linux, macOS and Windows, and a runnable jar for Java 21 or later. Homebrew installs
-the binary on macOS and Linux, [apt](get-started/command-line.md#apt) on Ubuntu and Debian, and
-Scoop on Windows.
+binaries for Linux, macOS and Windows, and a runnable jar for Java 21 or later.
+[Homebrew](get-started/command-line/homebrew.md) installs the binary on macOS and Linux,
+[apt](get-started/command-line/apt.md) on Ubuntu and Debian, and
+[Scoop](get-started/command-line/scoop.md) on Windows.
 
 ``` sh title="Install with Homebrew"
 brew install openjavaformat/tap/open-java-format
@@ -176,7 +177,8 @@ open-java-format --replace src/main/java/com/example/Hello.java
 open-java-format --dry-run --set-exit-if-changed $(git ls-files '*.java')
 ```
 
-Downloads, checksums and every option are on the [Command line](get-started/command-line.md) page.
+The other ways to install it, the checksums and every option are in the
+[Command line](get-started/command-line/index.md) section.
 
 ### In CI with GitHub Actions
 
