@@ -1,0 +1,14 @@
+/* The sidebar of Get started: the Command line group, a section inside a section. From 76.25em up the theme draws a
+   group as a bold heading and takes the indent off the pages under it, so mise, Homebrew and the rest line up with the
+   pages above and below the group. Here they get the indent that the theme gives the pages of a group that folds.
+   The selector is the theme's own, with one more section in front: the active tab, Get started, is a section as well,
+   and its pages must stay where they are. */
+@media screen and (min-width: 76.25em) {
+  [dir="ltr"] .md-nav__item--section .md-nav__item--section > .md-nav > .md-nav__list {
+    margin-left: 0.6rem;
+  }
+
+  [dir="rtl"] .md-nav__item--section .md-nav__item--section > .md-nav > .md-nav__list {
+    margin-right: 0.6rem;
+  }
+}
