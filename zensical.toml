@@ -48,7 +48,8 @@ nav = [
 
 # The Playground page's layout and script. The script comes on every page, because the site navigates without
 # reloading, and does nothing where there is no playground; the formatter itself loads on the Playground only.
-extra_css = ["stylesheets/playground.css"]
+# navigation.css indents the pages of the Command line group in the sidebar.
+extra_css = ["stylesheets/playground.css", "stylesheets/navigation.css"]
 extra_javascript = ["javascripts/playground.js"]
 
 [project.theme]
