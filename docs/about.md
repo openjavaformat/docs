@@ -56,7 +56,7 @@ Central and the Gradle Plugin Portal. They are made with the project's release k
 
 The key is published on [keys.openpgp.org](https://keys.openpgp.org). Import it once, then check the
 checksum file of a release, and the checksum file against your download as shown on the
-[Command line](get-started/command-line.md#verify-the-download) page.
+[Download](get-started/command-line/download.md#verify-the-download) page.
 
 ``` sh
 curl -sSL https://keys.openpgp.org/vks/v1/by-fingerprint/13A6BDF2DAA98D3D573B33EA100481FDAEE94DE9 | gpg --import

@@ -57,18 +57,18 @@ class Example {
 
 <div data-state="missing" hidden markdown>
 The playground comes with the next release of open-java-format: {{ ojf_version }}, the release this
-site installs, has no WebAssembly build yet. Until then the [command line](../get-started/command-line.md)
+site installs, has no WebAssembly build yet. Until then the [command line](../get-started/command-line/index.md)
 gives the same result.
 </div>
 
 <div data-state="unsupported" hidden markdown>
 This browser cannot run the formatter: it needs WebAssembly garbage collection, which current Chrome,
-Edge, Firefox and Safari have. The [command line](../get-started/command-line.md) gives the same result.
+Edge, Firefox and Safari have. The [command line](../get-started/command-line/index.md) gives the same result.
 </div>
 
 <div data-state="failed" hidden markdown>
 The formatter did not load. Reload the page to try again, or use the
-[command line](../get-started/command-line.md), which gives the same result.
+[command line](../get-started/command-line/index.md), which gives the same result.
 </div>
 
 </div>

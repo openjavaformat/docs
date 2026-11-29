@@ -110,7 +110,7 @@ settings and multi-project builds.
 ### Command line and scripts
 
 Remove `--palantir`: there is one style, so no flag chooses it. Take the binary or the jar from
-[our releases](get-started/command-line.md).
+[our releases](get-started/command-line/download.md).
 
 !!! note "A leftover flag fails the run"
 
