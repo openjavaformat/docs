@@ -1,7 +1,8 @@
 # Gradle plugin
 
 The plugin adds a task that formats the lines you changed, and it keeps IntelliJ IDEA on the same
-formatter version as the build. It needs Gradle 9 and a Gradle daemon running on Java 21 or later.
+formatter version as the build. It needs Gradle 9 and a Gradle daemon running on Java 21 or later; on
+Java 17 to 20, see [Builds on JDK 17](#builds-on-jdk-17).
 
 ## Apply the plugin
 
@@ -76,6 +77,59 @@ even when the native binary is switched on. See [Spotless](spotless.md).
 
 The task looks at `git diff HEAD` and formats only the changed lines of the `.java` files in it.
 With a clean working tree it has nothing to do.
+
+## Builds on JDK 17
+
+A Gradle daemon on Java 17 to 20 cannot load the plugin above, which is built for Java 21. Apply
+17.x instead, the formatter and the plugin built for Java 17:
+
+=== "Groovy"
+
+    ``` groovy title="build.gradle"
+    plugins {
+        id 'java'
+        id 'dev.openjavaformat.java-format' version '{{ ojf_17_version }}'
+    }
+    ```
+
+=== "Kotlin"
+
+    ``` kotlin title="build.gradle.kts"
+    plugins {
+        java
+        id("dev.openjavaformat.java-format") version "{{ ojf_17_version }}"
+    }
+    ```
+
+On every file that javac 17 parses, a 17.x formats exactly as the 21.x of the same minor version:
+{{ ojf_17_version }} as {{ ojf_17_native_version }}. Syntax newer than Java 17 needs 21.x. The rest of
+this page holds for 17.x as well.
+
+17.x has no native binary of its own. With `openjavaformat.native.formatter`, name the 21 release
+whose binary the plugin runs; the binary does not depend on the JDK the build runs on:
+
+``` properties title="gradle.properties"
+openjavaformat.native.formatter=true
+openjavaformat.native.formatter.version={{ ojf_17_native_version }}
+```
+
+Without the second line the plugin asks for `open-java-format-native` in its own version, which
+does not exist, and the build fails to resolve it.
+
+Dependabot offers 21.x to a build on 17.x, as a major version up. To keep the build on 17.x, ignore
+the major updates:
+
+``` yaml title=".github/dependabot.yml"
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "dev.openjavaformat*"
+        update-types: ["version-update:semver-major"]
+```
 
 ## Multi-project builds
 
