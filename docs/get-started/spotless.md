@@ -11,7 +11,8 @@ so the `spotless` block needs no formatter step. If it still calls `palantirJava
 that line.
 
 In an [Android module](gradle.md#android-projects) the step formats the Java files of the Android
-source sets. A `target` in the `spotless` block replaces them.
+source sets. A `target` in the `spotless` block replaces them. A Gradle daemon on Java 17 to 20
+applies {{ ojf_17_version }} instead, as in [Builds on JDK 17](gradle.md#builds-on-jdk-17).
 
 === "Groovy"
 
@@ -78,6 +79,11 @@ option comes with Spotless Maven plugin 3.12.0
 ([diffplug/spotless#3179](https://github.com/diffplug/spotless/pull/3179)). The formatter has to be
 21.0.2 or later, because the step asks for the `PALANTIR` style, and Maven has to run on Java 21 or
 later. Unlike the Gradle step, it needs no `--add-exports` flags.
+
+On Java 17 to 20, name {{ ojf_17_version }} as the version, the formatter built for Java 17. On every
+file that javac 17 parses it formats exactly as {{ ojf_17_native_version }}, so a build that checks the
+format on JDK 17 in one place and on JDK 21 in another sees one output. Syntax newer than Java 17
+needs 21.x.
 
 ``` xml title="pom.xml"
 <plugin>
