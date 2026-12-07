@@ -8,8 +8,9 @@ the same formatter, so they all produce the same files; the one exception is the
 
     The current version is **{{ ojf_version }}**. Everything except the native binaries needs Java 21 or
     later, and the Gradle plugin needs Gradle 9. The Maven plugin has version numbers of its own; the
-    current one is **{{ maven_plugin_version }}**. On Java 17 to 20, the [Gradle plugin](gradle.md#builds-on-jdk-17)
-    and [Spotless](spotless.md#maven) take **{{ ojf_17_version }}**, built for Java 17.
+    current one is **{{ maven_plugin_version }}**. On Java 17 to 20, the [Gradle plugin](gradle.md#builds-on-jdk-17),
+    the [Maven plugin](maven.md#builds-on-jdk-17) and [Spotless](spotless.md#maven) take
+    **{{ ojf_17_version }}**, built for Java 17.
 
 ## In the build
 

@@ -1,7 +1,8 @@
 # Maven plugin
 
 The plugin formats the Java sources of a Maven build, or fails the build when they are not
-formatted. Maven has to run on Java 21 or later.
+formatted. From 2.27.0.3 it runs on Java 17 or later; up to 2.27.0.2, Maven has to run on Java 21 or
+later. On Java 17 to 20, see [Builds on JDK 17](#builds-on-jdk-17).
 
 ## Add the plugin
 
@@ -37,6 +38,38 @@ phase format `src/main/java` and `src/test/java` first.
 The dependency is not optional. The plugin does not bring a formatter of its own: it runs the
 open-java-format version named there, and without it the build stops with a message that says what
 to add. Name the same version as in your IDE and your other builds.
+
+## Builds on JDK 17
+
+The formatter named above is built for Java 21. On Java 17 to 20, name 17.x in the dependency, the
+formatter built for Java 17:
+
+``` xml title="pom.xml"
+<dependency>
+    <groupId>dev.openjavaformat</groupId>
+    <artifactId>open-java-format</artifactId>
+    <version>{{ ojf_17_version }}</version>
+</dependency>
+```
+
+On every file that javac 17 parses, {{ ojf_17_version }} formats exactly as {{ ojf_17_native_version }},
+so a build that checks the format on JDK 17 in one place and on JDK 21 in another sees one output.
+Syntax newer than Java 17 needs 21.x.
+
+Dependabot offers 21.x to such a build, as a major version up. To keep it on 17.x, ignore the major
+updates:
+
+``` yaml title=".github/dependabot.yml"
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "dev.openjavaformat:open-java-format"
+        update-types: ["version-update:semver-major"]
+```
 
 ## Check in CI
 
