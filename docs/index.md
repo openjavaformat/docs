@@ -66,29 +66,32 @@ chain breaks into one call per line.
     }
     ```
 
-=== "google-java-format"
+=== "google-java-format 2.0.0"
 
     ``` java
     private static void configureResolvedVersionsWithVersionMapping(Project project) {
-        project.getPluginManager()
-                .withPlugin(
-                        "maven-publish",
-                        plugin -> {
-                            project.getExtensions()
-                                    .getByType(PublishingExtension.class)
-                                    .getPublications()
-                                    .withType(MavenPublication.class)
-                                    .configureEach(
-                                            publication ->
-                                                    publication.versionMapping(
-                                                            mapping -> {
-                                                                mapping.allVariants(
-                                                                        VariantVersionMappingStrategy
-                                                                                ::fromResolutionResult);
-                                                            }));
-                        });
+      project
+          .getPluginManager()
+          .withPlugin(
+              "maven-publish",
+              plugin -> {
+                project
+                    .getExtensions()
+                    .getByType(PublishingExtension.class)
+                    .getPublications()
+                    .withType(MavenPublication.class)
+                    .configureEach(publication ->
+                        publication.versionMapping(mapping -> {
+                          mapping.allVariants(VariantVersionMappingStrategy::fromResolutionResult);
+                        }));
+              });
     }
     ```
+
+google-java-format is shown in its default style of 100 columns and 2 spaces. Since 2.0.0 it also
+keeps a lambda on the line of its call, but only when the lambda is the call's only argument, as in
+`configureEach`. open-java-format keeps it there after other arguments too, as in `withPlugin`, and
+does not break the chain between `project` and `.getPluginManager()`.
 
 ## Quick start
 

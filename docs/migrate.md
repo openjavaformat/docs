@@ -158,9 +158,9 @@ Remove `palantir-java-format-eclipse-plugin-*.jar` from the `dropins` folder and
 ## From google-java-format
 
 The style is different, so this migration comes with one reformatting commit. Lines go from 100 to
-120 columns, indentation from 2 to 4 spaces, a lambda stays on the line where it starts, and a long
-call chain breaks into one call per line. The [home page](index.md#what-the-output-looks-like) shows
-the same method in both styles.
+120 columns, indentation from 2 to 4 spaces, a lambda stays on the line of its call even after other
+arguments, and a long call chain breaks into one call per line. The
+[home page](index.md#what-the-output-looks-like) shows the same method in both styles.
 
 1. Set the formatter up: [Get started](get-started/index.md). The `--add-exports` JVM flags you may
    already have for google-java-format are the same.
