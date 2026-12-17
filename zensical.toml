@@ -118,7 +118,7 @@ toggle.name = "Switch to system preference"
 # plugin puts it in before the Markdown is rendered, so it lands in code blocks too. The key is not
 # extra.version: the theme reads that one as the switch for a version selector.
 [project.extra]
-ojf_version = "21.1.4"
+ojf_version = "21.2.0"
 # The 17 line, for builds on JDK 17 to 20, and the 21 release of the same minor version, whose native binary its
 # Gradle plugin runs. follow-releases.yml moves these two with each release as well: a 17.x is never the latest
 # release, so it looks for the newest of each line.
