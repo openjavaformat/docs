@@ -147,20 +147,24 @@ def reconcile(pr, shared=False):
     number = pr["number"]
     path = f"pulls/{number}"
     current = api(path)
-    if (current["state"] != "open" or current["base"]["ref"] != "main" or current["draft"]
+    if (current["state"] != "open" or current["base"]["ref"] != "main"
             or current["head"]["sha"] != pr["head"]["sha"]):
         return
 
     head = current["head"]
     sha = head["sha"]
     diff = api(f"compare/{current['base']['sha']}...{sha}")
-    approved = not shared and (manual(api(f"issues/{number}/comments")) or automatic(current, diff))
+    approved = not current["draft"] and not shared and (
+        manual(api(f"issues/{number}/comments")) or automatic(current, diff)
+    )
     state = "success" if approved else "pending"
     last = next((s for s in api(f"commits/{sha}/statuses") if s["context"] == "approval"), None)
     if not last or last["state"] != state or last["creator"]["login"] != "github-actions[bot]":
         api(f"statuses/{sha}", method="POST", context="approval", state=state,
             description="Approved" if approved else "Waiting for abashev to comment approve")
     print(f"#{number}: {state}")
+    if current["draft"]:
+        return
     if shared:
         print(f"::warning::#{number} shares a head with another PR. Use a distinct commit.")
         return

@@ -147,8 +147,17 @@ class Reconcile(unittest.TestCase):
         self.assertEqual(self.writes[-1][1]["state"], "pending")
         self.merge.assert_called_with(self.pr, False)
 
-    def test_stale_and_draft(self):
-        for data in (dict(state="closed"), dict(draft=True), dict(base=dict(ref="other")),
+    def test_draft_revokes_status_without_updating_or_merging(self):
+        self.current = dict(self.pr, draft=True)
+        self.previous = [dict(context="approval", state="success", creator=dict(login="github-actions[bot]"))]
+        self.diff = dict(DIFF, behind_by=1)
+        m.reconcile(self.pr)
+        self.assertEqual(len(self.writes), 1)
+        self.assertEqual(self.writes[0][1]["state"], "pending")
+        self.merge.assert_not_called()
+
+    def test_stale(self):
+        for data in (dict(state="closed"), dict(base=dict(ref="other")),
                      dict(head=dict(sha="other"))):
             self.current = dict(self.pr, **data)
             m.reconcile(self.pr)
