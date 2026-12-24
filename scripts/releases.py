@@ -1,6 +1,8 @@
 """Generate and independently verify the version changes in tracker PRs."""
 
+import base64
 import json
+import os
 import re
 import subprocess
 import sys
@@ -54,14 +56,46 @@ def expected(project):
     return bump(SITE.read_text(), project, latest, tags)
 
 
+def version_only(project, original, proposed, latest):
+    keys = "maven_plugin_version" if project == "fmt-maven-plugin" else "ojf_version|ojf_17_version|ojf_17_native_version"
+    pattern = rf'^({keys}) = "([0-9.]+)"$'
+    def values(text):
+        return {key: version(tag) for key, tag in re.findall(pattern, text, re.MULTILINE)}
+
+    before, after, target = map(values, (original, proposed, latest))
+    return (re.sub(pattern, r"\1", original, flags=re.MULTILINE) ==
+            re.sub(pattern, r"\1", proposed, flags=re.MULTILINE)
+            and before.keys() == after.keys() == target.keys()
+            and all(before[key] <= tag <= target[key] for key, tag in after.items()))
+
+
 def prepare(project):
     prs = read("pr", "list", "--repo", "openjavaformat/docs", "--base", "main",
-               "--limit", "1000", "--json", "headRefName,isCrossRepository")
-    if any(not pr["isCrossRepository"] and pr["headRefName"].startswith(f"tracker/{project}/")
-           for pr in prs):
-        print(f"A {project} release PR is already open.")
-        return
-    SITE.write_text(expected(project))
+               "--limit", "1000", "--json", "headRefName,headRefOid,isCrossRepository,author")
+    existing = [p for p in prs if not p["isCrossRepository"] and
+                p["headRefName"].startswith(f"tracker/{project}/")]
+    latest = expected(project)
+    if existing:
+        pr, = existing
+        branch, sha = pr["headRefName"], pr["headRefOid"]
+        if pr["author"]["login"] != "abashev" or not re.fullmatch(rf"tracker/{project}/\d+-\d+", branch):
+            raise ValueError("Unexpected tracker branch or author")
+        repo = "repos/openjavaformat/docs"
+        diff = read("api", f"{repo}/compare/{os.environ['GITHUB_SHA']}...{sha}")
+        if diff["behind_by"]:
+            return  # Reconcile pull requests will merge main first.
+        file, = diff["files"]
+        if file["filename"] != SITE.name or file["status"] != "modified":
+            raise ValueError("Unexpected tracker changes")
+        blob = read("api", f"{repo}/git/blobs/{file['sha']}")
+        proposed = base64.b64decode(blob["content"]).decode()
+        if proposed == latest:
+            return
+        if not version_only(project, SITE.read_text(), proposed, latest):
+            raise ValueError("Tracker contains edits outside the expected version range")
+        with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+            print(f"branch={branch}\nhead={sha}", file=output)
+    SITE.write_text(latest)
 
 
 if __name__ == "__main__":

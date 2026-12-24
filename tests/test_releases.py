@@ -1,4 +1,6 @@
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import releases as r
@@ -27,9 +29,35 @@ class Releases(unittest.TestCase):
         with self.assertRaises(ValueError):
             r.bump(SITE, "fmt-maven-plugin", '2.27.0.4"\nother = "1', [])
 
-    def test_no_duplicate(self):
-        with patch.object(r, "read", return_value=[{"headRefName": "tracker/open-java-format/123",
-                                                   "isCrossRepository": False}]), \
-                patch.object(r, "expected") as expected:
-            r.prepare("open-java-format")
-            expected.assert_not_called()
+    def test_follow_up_release(self):
+        project = "open-java-format"
+        pr = dict(headRefName="tracker/open-java-format/123-1", headRefOid="abc",
+                  isCrossRepository=False, author=dict(login="abashev"))
+        file = dict(filename="zensical.toml", status="modified", sha="blob")
+        diff = dict(behind_by=0, files=[file])
+        a = SITE.replace("21.2.0", "21.2.1")
+        b = SITE.replace("21.2.0", "21.2.2")
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        site, output = folder / "zensical.toml", folder / "output"
+        self.enterContext(patch.object(r, "SITE", site))
+        self.enterContext(patch.dict(r.os.environ, GITHUB_SHA="main", GITHUB_OUTPUT=str(output)))
+
+        def run(latest, proposed=a):
+            blob = dict(content=r.base64.b64encode(proposed.encode()))
+            with patch.object(r, "read", side_effect=[[pr], diff, blob]), \
+                    patch.object(r, "expected", return_value=latest):
+                r.prepare(project)
+
+        site.write_text(SITE)
+        run(a)
+        self.assertFalse(output.exists())
+        with self.assertRaises(ValueError):
+            run(b, a + "unrelated = true\n")
+        with self.assertRaises(ValueError):
+            run(b, a.replace("2.27.0.3", "2.27.0.4"))
+        run(b)
+        self.assertEqual(site.read_text(), b)
+        self.assertEqual(output.read_text(), "branch=tracker/open-java-format/123-1\nhead=abc\n")
+        pr["author"]["login"] = "other"
+        with self.assertRaises(ValueError):
+            run(b)
