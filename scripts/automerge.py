@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -22,16 +23,15 @@ def manual(comments):
 def routine(message):
     # Only the dependency list in the signed commit counts. An incomplete
     # list or a new metadata format falls back to maintainer approval.
-    metadata, end, _ = message.partition("\n---\nupdated-dependencies:\n")[2].partition("\n...")
-    if not end:
+    marker = "\n---\nupdated-dependencies:\n"
+    if message.count(marker) != 1:
         return False
-    entries = metadata.split("- dependency-name: ")[1:]
-    return bool(entries) and all(
-        [line for line in entry.splitlines() if "update-type:" in line] in (
-            ["  update-type: version-update:semver-patch"],
-            ["  update-type: version-update:semver-minor"],
-        ) for entry in entries
-    )
+    metadata, end, _ = message.partition(marker)[2].partition("\n...\n")
+    entry = (r"- dependency-name: \S+\n"
+             r"  dependency-version: \S+\n"
+             r"(?:  dependency-type: \S+\n)?"
+             r"  update-type: version-update:semver-(?:patch|minor)\n")
+    return bool(end and re.fullmatch(f"(?:{entry})+", metadata + "\n"))
 
 
 def tracker(pr, diff):

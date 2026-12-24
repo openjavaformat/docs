@@ -48,6 +48,11 @@ class Approval(unittest.TestCase):
             self.assertFalse(m.automatic(pr, diff))
 
     def test_metadata(self):
+        major = ("- dependency-version: 2.0.0\n  dependency-name: other\n"
+                 "  update-type: version-update:semver-major\n")
+        self.assertFalse(m.routine(MESSAGE.replace("- dependency-name:", major + "- dependency-name:")))
+        self.assertFalse(m.routine(MESSAGE + MESSAGE))
+        self.assertFalse(m.routine(MESSAGE.replace("...", "  unknown: true\n...")))
         for kind in ("minor", "patch"):
             self.assertTrue(m.routine(MESSAGE.replace("patch", kind)))
         for text in ("", MESSAGE.split("...")[0], MESSAGE.replace("patch", "major"), MESSAGE.replace("patch", "unknown"),
