@@ -65,7 +65,9 @@ jobs:
           gh auth setup-git
           git push --force origin "HEAD:refs/heads/$branch"
           if [ -z "$(gh pr list --head "$branch" --json number --jq '.[].number')" ]; then
+            # Without its pull request the branch would hold back the next run.
             url=$(gh pr create --head "$branch" --title "Install the newest release of fmt-maven-plugin" \
-              --body "Made by the \"$GITHUB_WORKFLOW\" workflow. The commit names the versions.")
+              --body "Made by the \"$GITHUB_WORKFLOW\" workflow. The commit names the versions.") ||
+              { git push origin --delete "$branch"; exit 1; }
             gh pr comment "$url" --body approve
           fi
