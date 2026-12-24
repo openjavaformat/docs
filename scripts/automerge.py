@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from collections import Counter
 
 import releases
@@ -52,6 +53,18 @@ def tracker(pr, diff):
                for item in tree["tree"])
 
 
+def matches_update(base, first, final):
+    # A GitHub-signed merge may contain manual conflict resolutions. Reapply
+    # only the signed bot patch to trusted main and compare the entire tree.
+    patch = gh("api", f"repos/{REPO}/commits/{first}", "-H", "Accept: application/vnd.github.diff")
+    with tempfile.TemporaryDirectory() as directory:
+        env = dict(os.environ, GIT_INDEX_FILE=directory + "/index")
+        subprocess.run(["git", "read-tree", base], env=env, check=True)
+        applied = subprocess.run(["git", "apply", "--cached"], input=patch, text=True, env=env)
+        return applied.returncode == 0 and subprocess.check_output(
+            ["git", "write-tree"], text=True, env=env).strip() == final
+
+
 def automatic(pr, diff):
     head = pr["head"]
     if (head["repo"] or {}).get("full_name") != REPO:
@@ -81,7 +94,12 @@ def automatic(pr, diff):
         parents = merge["parents"]
         if len(parents) != 2 or parents[0]["sha"] != previous["sha"] or parents[1]["sha"] in unique:
             return False
-    return routine(first["commit"]["message"])
+    return routine(first["commit"]["message"]) and (
+        len(commits) == 1 or (
+            not diff["behind_by"] and pr["base"]["sha"] == os.environ["GITHUB_SHA"]
+            and matches_update(pr["base"]["sha"], first["sha"], commits[-1]["commit"]["tree"]["sha"])
+        )
+    )
 
 
 def protected(rules):

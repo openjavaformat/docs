@@ -61,7 +61,12 @@ class Approval(unittest.TestCase):
                      parents=[dict(sha="head"), dict(sha="base")])
         updated = dict(PR, head=dict(PR["head"], sha="next"))
         diff = dict(DIFF, commits=[COMMIT, merge], ahead_by=2)
-        self.assertTrue(m.automatic(updated, diff))
+        merge["commit"] = dict(merge["commit"], tree=dict(sha="clean"))
+        with patch.dict(m.os.environ, GITHUB_SHA="base"), patch.object(m, "matches_update",
+                side_effect=lambda base, first, tree: tree == "clean"):
+            self.assertTrue(m.automatic(updated, diff))
+            merge["commit"]["tree"]["sha"] = "manual-resolution"
+            self.assertFalse(m.automatic(updated, diff))
         for change in (dict(merge, parents=[dict(sha="head")]),
                        dict(merge, committer=None), dict(merge, parents=list(reversed(merge["parents"])))):
             self.assertFalse(m.automatic(updated, dict(diff, commits=[COMMIT, change])))
@@ -74,6 +79,16 @@ class Approval(unittest.TestCase):
                        dict(COMMIT, commit=dict(COMMIT["commit"], verification=dict(verified=False)))):
             self.assertFalse(m.automatic(PR, dict(DIFF, commits=[change])))
         self.assertFalse(m.automatic(PR, dict(DIFF, ahead_by=2)))
+
+    def test_signed_patch_must_recreate_the_entire_tree(self):
+        git = m.subprocess.check_output
+        base = git(["git", "mktree"], input="", text=True).strip()
+        blob = git(["git", "hash-object", "-w", "--stdin"], input="bump\n", text=True).strip()
+        tree = git(["git", "mktree"], input=f"100644 blob {blob}\ttest.txt\n", text=True).strip()
+        patch_text = "diff --git a/test.txt b/test.txt\nnew file mode 100644\n--- /dev/null\n+++ b/test.txt\n@@ -0,0 +1 @@\n+bump\n"
+        with patch.object(m, "gh", return_value=patch_text):
+            self.assertTrue(m.matches_update(base, "bot", tree))
+            self.assertFalse(m.matches_update(base, "bot", "unrelated"))
 
 
 RULES = [dict(type="pull_request"), dict(type="required_status_checks", parameters=dict(
