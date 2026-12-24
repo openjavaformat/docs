@@ -72,11 +72,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh pr review "$PR" --approve
 
-      - name: Enable auto-merge
-        env:
-          GH_TOKEN: ${{ secrets.BOT_PAT }}
-        run: gh pr merge "$PR" --auto --squash
-
       # GitHub runs jobs again for 30 days only: push to an older pull request, or close and reopen it.
       - name: Run the approve check again
         env:
@@ -93,3 +88,8 @@ jobs:
           if [ "$(gh run view "$run" --json conclusion --jq .conclusion)" = failure ]; then
             gh run rerun "$run" --failed
           fi
+
+      - name: Enable auto-merge
+        env:
+          GH_TOKEN: ${{ secrets.BOT_PAT }}
+        run: gh pr merge "$PR" --auto --squash
