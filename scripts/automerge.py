@@ -158,6 +158,12 @@ def reconcile(pr, shared=False):
         manual(api(f"issues/{number}/comments")) or automatic(current, diff)
     )
     state = "success" if approved else "pending"
+    auto = current["auto_merge"]
+    if auto and auto["merge_method"].lower() != "squash" and not current["draft"]:
+        # Do this before releasing the required status. Re-enable below with
+        # the same expected head SHA as for a newly opened PR.
+        gh("pr", "merge", str(number), "--repo", REPO, "--disable-auto", bot=True)
+        auto = None
     last = next((s for s in api(f"commits/{sha}/statuses") if s["context"] == "approval"), None)
     if not last or last["state"] != state or last["creator"]["login"] != "github-actions[bot]":
         api(f"statuses/{sha}", method="POST", context="approval", state=state,
@@ -177,7 +183,7 @@ def reconcile(pr, shared=False):
             return
         api(path + "/update-branch", method="PUT", bot=True, expected_head_sha=sha)
         return
-    if not current["auto_merge"]:
+    if not auto:
         request_merge(current, approved)
 
 

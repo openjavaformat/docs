@@ -191,6 +191,17 @@ class Reconcile(unittest.TestCase):
         self.assertFalse(self.writes)
         self.merge.assert_not_called()
 
+    def test_correct_method_before_success(self):
+        self.comments.append(COMMENT)
+        for method in ("merge", "rebase"):
+            self.pr["auto_merge"] = dict(merge_method=method)
+            self.writes.clear()
+            with patch.object(m, "gh", side_effect=lambda *args, **kw: self.writes.append(args)):
+                m.reconcile(self.pr)
+            self.assertIn("--disable-auto", self.writes[0])
+            self.assertEqual(self.writes[1][1]["state"], "success")
+            self.merge.assert_called_with(self.pr, True)
+
 
 class Commands(unittest.TestCase):
     def test_api_pagination_and_writes(self):
