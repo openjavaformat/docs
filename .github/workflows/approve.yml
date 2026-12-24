@@ -2,7 +2,8 @@ name: Approve
 
 # The approve job of docs.yml fails until abashev comments "approve" on the pull request. This runs the
 # failed jobs again when the comment arrives. A build still in progress needs no help: its approve job
-# comes last and finds the comment itself.
+# comes last and finds the comment itself. GitHub runs jobs again for 30 days only: close and reopen an
+# older pull request instead.
 on:
   issue_comment:
     types: [created]
