@@ -2,10 +2,8 @@ name: Follow fmt-maven-plugin releases
 
 # The pages add the Maven plugin with the version that zensical.toml names as maven_plugin_version.
 # Once an hour this compares it with the latest release of openjavaformat/fmt-maven-plugin. When a
-# new release is out, that line is changed, the result is pushed to main, and Documentation is run
-# on it to deploy the site. That run has to be explicit: a push made with the workflow's own token
-# starts no push-triggered workflow. follow-releases.yml does the same for ojf_version half an hour
-# apart, so that the two never push to main at once.
+# new release is out, that line is changed on a branch, and a pull request for it is opened and queued,
+# the way follow-releases.yml does it for ojf_version.
 
 on:
   schedule:
@@ -19,8 +17,7 @@ jobs:
     name: Bump to the latest release
     runs-on: ubuntu-latest
     permissions:
-      contents: write # push to main
-      actions: write # run Documentation
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,7 +26,7 @@ jobs:
       - name: Bump when a new release is out
         shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.BOT_PAT }}
         run: |
           current=$(sed -n 's/^maven_plugin_version = "\(.*\)"$/\1/p' zensical.toml)
           release=$(gh release view --repo openjavaformat/fmt-maven-plugin --json tagName,publishedAt)
@@ -47,6 +44,14 @@ jobs:
           sed -i "s/^maven_plugin_version = \"${current//./\\.}\"$/maven_plugin_version = \"$latest\"/" zensical.toml
           git diff
 
+          # The branch lives while its pull request is open, and on when that is closed unmerged.
+          branch=follow-releases/fmt-maven-plugin
+          if git fetch --quiet --depth 1 origin "refs/heads/$branch" 2> /dev/null &&
+            git diff --quiet FETCH_HEAD -- zensical.toml; then
+            echo "$branch has these versions already."
+            exit 0
+          fi
+
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit --all --quiet --file - <<COMMIT
@@ -58,5 +63,9 @@ jobs:
           $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
           COMMIT
           gh auth setup-git
-          git push origin HEAD:main
-          gh workflow run docs.yml --ref main
+          git push --force origin "HEAD:refs/heads/$branch"
+          if [ -z "$(gh pr list --head "$branch" --json number --jq '.[].number')" ]; then
+            url=$(gh pr create --head "$branch" --title "Install the newest release of fmt-maven-plugin" \
+              --body "Made by the \"$GITHUB_WORKFLOW\" workflow. The commit names the versions.")
+            gh pr comment "$url" --body approve
+          fi
