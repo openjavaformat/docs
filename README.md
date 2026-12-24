@@ -62,7 +62,8 @@ GitHub ignores it when a site is deployed by a workflow.
 
 The `approve` check of a pull request stays red until abashev comments `approve` on it. Once the strict
 build and `approve` have passed, the pull request is squash-merged and the site is deployed. The comment
-also covers later pushes. A pull request from a fork is merged by hand after that.
+also covers later pushes. A pull request from a fork, or one that GitHub refuses to merge because it
+changes a workflow file, is merged by hand after that.
 
 Dependabot's patch and minor updates need no comment. Zensical, pinned in `requirements.txt`, is still
 pre-1.0, so that covers nearly every release of it: if one changes the site, see the
