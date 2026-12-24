@@ -68,6 +68,10 @@ Dependabot's patch and minor updates join the same queue without a comment. Zens
 `requirements.txt`, is still pre-1.0, so that covers nearly every release of it: if one changes the site,
 see the [changelog](https://zensical.org/docs/changelog/).
 
+An approved pull request from a fork that falls behind `main` holds up the queue: the bot cannot push to
+it. Its author has to update the branch, which can turn auto-merge off; comment `approve` again then. To
+let the others pass, turn off its auto-merge.
+
 The workflows need the secret `BOT_PAT` in the Actions store and in the Dependabot store, the only one
 that runs started by Dependabot can read.
 
