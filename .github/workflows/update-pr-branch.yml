@@ -1,7 +1,7 @@
 name: Update PR branches
 
-# Brings one approved pull request with auto-merge up to date with main. Its merge starts this again for
-# the next one.
+# Brings one approved pull request with auto-merge up to date with main. Each push to main, and each run of
+# the workflows below, starts this again for the next one.
 on:
   push:
     branches: [main]
@@ -13,6 +13,8 @@ on:
 
 # The action uses BOT_PAT alone.
 permissions: {}
+
+concurrency: update-pr-branch
 
 jobs:
   update:
