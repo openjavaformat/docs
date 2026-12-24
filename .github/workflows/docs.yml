@@ -75,8 +75,10 @@ jobs:
     permissions:
       pull-requests: read
     steps:
+      # Fails on a Dependabot branch that a person has rewritten: the comment is required then.
       - id: dependabot
         if: github.event.pull_request.user.login == 'dependabot[bot]'
+        continue-on-error: true
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3
 
       - name: Look for the approve comment
