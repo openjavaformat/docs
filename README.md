@@ -58,11 +58,15 @@ Pages. There is nothing to do by hand.
 The custom domain is set in the repository's Pages settings. There is deliberately no `CNAME` file:
 GitHub ignores it when a site is deployed by a workflow.
 
-## Upgrading Zensical
+## Merging pull requests
 
-The version is pinned in `requirements.txt`, and Dependabot proposes upgrades. Patch and
-minor ones are merged automatically once the strict build passes, major ones wait for a person. If an
-upgrade changes the site, see the [changelog](https://zensical.org/docs/changelog/).
+The `approve` check of a pull request stays red until abashev comments `approve` on it. Once the strict
+build and `approve` have passed, the pull request is squash-merged and the site is deployed. The comment
+also covers later pushes. A pull request from a fork is merged by hand after that.
+
+Dependabot's patch and minor updates need no comment. Zensical, pinned in `requirements.txt`, is still
+pre-1.0, so that covers nearly every release of it: if one changes the site, see the
+[changelog](https://zensical.org/docs/changelog/).
 
 ## License
 

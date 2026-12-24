@@ -1,0 +1,33 @@
+name: Approve
+
+# The approve job of docs.yml fails until abashev comments "approve" on the pull request. This runs the
+# failed jobs again when the comment arrives. A build still in progress needs no help: its approve job
+# comes last and finds the comment itself.
+on:
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  rerun:
+    name: Run the approve check again
+    if: >-
+      github.event.issue.pull_request && github.event.comment.user.login == 'abashev' &&
+      github.event.comment.body == 'approve'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write # run the failed jobs again
+      pull-requests: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+        run: |
+          sha=$(gh pr view "$PR" --json headRefOid --jq .headRefOid)
+          run=$(gh run list --workflow docs.yml --event pull_request --commit "$sha" --status failure \
+            --limit 1 --json databaseId --jq '.[].databaseId')
+          if [ -n "$run" ]; then
+            gh run rerun "$run" --failed
+          fi
