@@ -59,7 +59,9 @@ jobs:
             bumped+=("$key $current -> $version")
           }
 
-          bump ojf_version "$(gh release view --repo openjavaformat/open-java-format --json tagName --jq .tagName)"
+          # On its own line, so that the step fails when gh does.
+          latest=$(gh release view --repo openjavaformat/open-java-format --json tagName --jq .tagName)
+          bump ojf_version "$latest"
           bump ojf_17_version "$(newest 17.)"
           minor=$(sed -n 's/^ojf_17_version = "17\.\([0-9]*\)\..*"$/\1/p' zensical.toml)
           bump ojf_17_native_version "$(newest "21.${minor}.")"
