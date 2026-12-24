@@ -13,6 +13,17 @@ maven_plugin_version = "2.27.0.3"
 
 
 class Releases(unittest.TestCase):
+    def test_release_list_only_for_formatter(self):
+        releases = [dict(tagName="17.1.1", isDraft=False, isPrerelease=False),
+                    dict(tagName="17.1.2", isDraft=True, isPrerelease=False),
+                    dict(tagName="17.1.3", isDraft=False, isPrerelease=True)]
+        with patch.object(r, "SITE") as site, patch.object(r, "read", side_effect=[
+                dict(tagName="21.2.0"), releases, dict(tagName="2.27.0.3")]) as read:
+            site.read_text.return_value = SITE
+            self.assertEqual(r.expected("open-java-format"), SITE.replace("17.1.0", "17.1.1"))
+            self.assertEqual(r.expected("fmt-maven-plugin"), SITE)
+            self.assertEqual([c.args[1] for c in read.call_args_list], ["view", "list", "view"])
+
     def test_select_lines(self):
         tags = ["17.1.0", "17.2.0", "17.2.2", "21.2.3", "21.2.10", "21.3.0"]
         self.assertEqual(r.bump(SITE, "open-java-format", "21.3.0", tags),
