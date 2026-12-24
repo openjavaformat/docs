@@ -58,10 +58,33 @@ Pages. There is nothing to do by hand.
 The custom domain is set in the repository's Pages settings. There is deliberately no `CNAME` file:
 GitHub ignores it when a site is deployed by a workflow.
 
-## Upgrading Zensical
+## Pull requests
 
-The version is pinned in `requirements.txt`, and Dependabot proposes upgrades. Zensical is still
-pre-1.0, so read the [changelog](https://zensical.org/docs/changelog/) before merging one.
+Every ready PR to `main` gets squash auto-merge. The strict site build and
+`approval` must both pass on an up-to-date branch. To approve a PR, including
+your own, post a standalone `approve` comment as `abashev`. Approval persists
+across **all** pushes, even later changes by a fork author. Edit or remove
+every matching comment to withdraw it. Changes take effect when the main
+workflow processes them. A merge already in progress may complete first.
+
+Verified Dependabot patch and minor updates and exact release tracker edits
+qualify automatically. Major and unknown updates wait for a comment. The
+hourly trackers propose version changes to `zensical.toml` through PRs.
+Resolve conflicts or update a read-only fork manually. Run **Reconcile pull
+requests** from main to retry immediately. The workflow also runs hourly.
+
+[Repository settings](https://github.com/openjavaformat/github-settings-as-code/blob/main/.github/repos/docs.yml)
+define branch protection and the main-only `automation` environment. Apply
+the environment first. Run `mise run gh:secrets` to load the existing
+`BOT_PAT` from 1Password. It needs write access to Contents and Pull requests
+in this repository and Workflows for workflow updates. Only trusted main
+workflows use it to create or update branches and PRs and request merges.
+The workflow token reads comments and posts commit statuses. PR builds
+run with read-only permissions. Enable strict rules after rollout and check
+the first automated merge and the subsequent Pages deployment.
+
+Run the offline policy tests with
+`PYTHONPATH=scripts python3 -m unittest discover -s tests`.
 
 ## License
 
