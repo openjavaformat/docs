@@ -26,27 +26,3 @@ run = "zensical serve"
 description = "Build the site into site/ the same way CI does: clean and strict"
 depends = ["install", "playground"]
 run = "zensical build --clean --strict"
-
-[tasks."gh:secrets"]
-description = "Load BOT_PAT from 1Password into the main-only automation environment"
-shell = "bash -c"
-quiet = true
-env = { NO_COLOR = "1" }
-run = '''
-set -euo pipefail
-export GH_HOST=github.com
-repo=openjavaformat/docs
-environment="repos/$repo/environments/automation"
-custom="$(gh api "$environment" --jq '.deployment_branch_policy.custom_branch_policies')"
-main_only="$(gh api "$environment/deployment-branch-policies" --jq '
-  .total_count == 1 and .branch_policies[0].type == "branch" and .branch_policies[0].name == "main"')"
-if [[ $custom != true || $main_only != true ]]; then
-  echo "Restrict the automation environment to main before loading BOT_PAT." >&2
-  exit 1
-fi
-token="$(op read op://Private/open-java-format/GitHub/BOT_PAT)"
-[[ $token == github_pat_?* ]] || { echo "Expected a fine-grained BOT_PAT" >&2; exit 1; }
-owner="$(GH_TOKEN="$token" gh api user --jq .id)"
-[[ $owner == 214171 ]] || { echo "Expected the tracker account abashev" >&2; exit 1; }
-printf '%s' "$token" | gh secret set BOT_PAT --repo "$repo" --env automation
-'''
