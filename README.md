@@ -60,15 +60,15 @@ GitHub ignores it when a site is deployed by a workflow.
 
 ## Merging pull requests
 
-Comment `approve` on a pull request (abashev only) and forget it: `automerge.yml` approves it and turns
-on auto-merge, `update-pr-branch.yml` keeps bringing its branch up to date with `main`, and GitHub merges
-it once the build passes. The approval also covers later pushes.
+The required check `approve` is red until abashev comments `approve` on the pull request. Then forget it:
+`automerge.yml` approves it and turns on auto-merge, `update-pr-branch.yml` keeps bringing its branch up
+to date with `main`, and GitHub merges it once the build passes. The approval also covers later pushes.
 
 Dependabot's patch and minor updates join the same queue without a comment. Zensical, pinned in
 `requirements.txt`, is still pre-1.0, so that covers nearly every release of it: if one changes the site,
 see the [changelog](https://zensical.org/docs/changelog/).
 
-Both workflows need the secret `BOT_PAT` in the Actions store and in the Dependabot store, the only one
+The workflows need the secret `BOT_PAT` in the Actions store and in the Dependabot store, the only one
 that runs started by Dependabot can read.
 
 ## License
