@@ -2,8 +2,8 @@ name: Follow fmt-maven-plugin releases
 
 # The pages add the Maven plugin with the version that zensical.toml names as maven_plugin_version.
 # Once an hour this compares it with the latest release of openjavaformat/fmt-maven-plugin. When a
-# new release is out, that line is changed on a branch, and a pull request for it is opened and queued,
-# the way follow-releases.yml does it for ojf_version.
+# new release is out, that line is changed on a branch, and openjavaformat-bot opens a pull request
+# for it, the way follow-releases.yml does it for ojf_version.
 
 on:
   schedule:
@@ -23,10 +23,19 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: bot
+        with:
+          client-id: ${{ secrets.BOT_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-workflows: write # the force push can bring in workflow changes from main
+
       - name: Bump when a new release is out
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.BOT_PAT }}
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
         run: |
           current=$(sed -n 's/^maven_plugin_version = "\(.*\)"$/\1/p' zensical.toml)
           release=$(gh release view --repo openjavaformat/fmt-maven-plugin --json tagName,publishedAt)
@@ -66,8 +75,7 @@ jobs:
           git push --force origin "HEAD:refs/heads/$branch"
           if [ -z "$(gh pr list --head "$branch" --json number --jq '.[].number')" ]; then
             # Without its pull request the branch would hold back the next run.
-            url=$(gh pr create --head "$branch" --title "Install the newest release of fmt-maven-plugin" \
-              --body "Made by the \"$GITHUB_WORKFLOW\" workflow. The commit names the versions.") ||
+            gh pr create --head "$branch" --title "Install the newest release of fmt-maven-plugin" \
+              --body "Made by the \"$GITHUB_WORKFLOW\" workflow. The commit names the versions." ||
               { git push origin --delete "$branch"; exit 1; }
-            gh pr comment "$url" --body approve
           fi

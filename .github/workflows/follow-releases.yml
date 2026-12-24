@@ -8,10 +8,9 @@ name: Follow open-java-format releases
 #   ojf_17_native_version with the newest 21 release of the same minor version, whose native binary
 #   the 17 line's Gradle plugin runs.
 #
-# When a new release is out, those lines are changed on a branch, and a pull request for it is opened and
-# queued with the comment "approve" (see automerge.yml). BOT_PAT does it, because what the workflow's own
-# token does starts no other workflow. Nothing but those lines changes: the pages name earlier versions
-# as history, on Migrate for instance, and those stay as written.
+# When a new release is out, those lines are changed on a branch, and openjavaformat-bot opens a pull
+# request, which automerge.yml approves and queues. Nothing but those lines changes: the pages name earlier
+# versions as history, on Migrate for instance, and those stay as written.
 
 on:
   schedule:
@@ -31,10 +30,19 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: bot
+        with:
+          client-id: ${{ secrets.BOT_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-workflows: write # the force push can bring in workflow changes from main
+
       - name: Bump when a new release is out
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.BOT_PAT }}
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
         run: |
           # The newest published release whose tag starts with $1, drafts and prereleases left out.
           newest() {
@@ -93,8 +101,7 @@ jobs:
           git push --force origin "HEAD:refs/heads/$branch"
           if [ -z "$(gh pr list --head "$branch" --json number --jq '.[].number')" ]; then
             # Without its pull request the branch would hold back the next run.
-            url=$(gh pr create --head "$branch" --title "Install the newest releases of open-java-format" \
-              --body "Made by the \"$GITHUB_WORKFLOW\" workflow. The commit names the versions.") ||
+            gh pr create --head "$branch" --title "Install the newest releases of open-java-format" \
+              --body "Made by the \"$GITHUB_WORKFLOW\" workflow. The commit names the versions." ||
               { git push origin --delete "$branch"; exit 1; }
-            gh pr comment "$url" --body approve
           fi

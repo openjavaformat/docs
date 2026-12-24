@@ -11,7 +11,7 @@ on:
   schedule:
     - cron: "32 * * * *" # catches stuck pull requests
 
-# The action uses BOT_PAT alone.
+# openjavaformat-bot does it all.
 permissions: {}
 
 concurrency: update-pr-branch
@@ -21,9 +21,19 @@ jobs:
     name: update
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: bot
+        with:
+          client-id: ${{ secrets.BOT_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+          permission-checks: read
+          permission-contents: write
+          permission-pull-requests: write
+          permission-workflows: write # the pull request may change a workflow
+
       - uses: adRise/update-pr-branch@e96e796f4ab23ab388016fdaed7092de99bd71cf # v0.11.1
         with:
-          token: ${{ secrets.BOT_PAT }}
+          token: ${{ steps.bot.outputs.token }}
           base: main
           required_approval_count: 1
           require_passed_checks: true

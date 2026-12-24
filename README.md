@@ -64,16 +64,18 @@ The required check `approve` is red until abashev comments `approve` on the pull
 `automerge.yml` approves it and turns on auto-merge, `update-pr-branch.yml` keeps bringing its branch up
 to date with `main`, and GitHub merges it once the build passes. The approval also covers later pushes.
 
-Dependabot's patch and minor updates join the same queue without a comment. Zensical, pinned in
-`requirements.txt`, is still pre-1.0, so that covers nearly every release of it: if one changes the site,
-see the [changelog](https://zensical.org/docs/changelog/).
+Dependabot's patch and minor updates and the version bumps of the `follow-*` workflows join the same queue
+without a comment. Zensical, pinned in `requirements.txt`, is still pre-1.0, so that covers nearly every
+release of it: if one changes the site, see the [changelog](https://zensical.org/docs/changelog/).
 
 An approved pull request from a fork that falls behind `main` holds up the queue: the bot cannot push to
 it. Its author has to update the branch, which can turn auto-merge off; comment `approve` again then. To
 let the others pass, turn off its auto-merge.
 
-The workflows need the secret `BOT_PAT` in the Actions store and in the Dependabot store, the only one
-that runs started by Dependabot can read.
+All of this runs as the GitHub App `openjavaformat-bot`. The secrets `BOT_CLIENT_ID` and `BOT_PRIVATE_KEY`
+must be in the Actions store and in the Dependabot store, the only one that runs started by Dependabot can
+read. Set the App and the secrets up from
+[github-settings-as-code](https://github.com/openjavaformat/github-settings-as-code#set-up-openjavaformat-bot).
 
 ## License
 
