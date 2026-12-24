@@ -7,7 +7,7 @@ on:
     branches:
       - main
   pull_request:
-  workflow_dispatch: # The release followers and merge below run this on what they put on main
+  workflow_dispatch: # Follow open-java-format releases runs this on the bump it pushes
 
 permissions:
   contents: read
@@ -63,60 +63,3 @@ jobs:
 
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-
-  # Red until abashev comments "approve" on the pull request; approve.yml then runs it again. The
-  # comment counts for the whole pull request, later pushes included. Dependabot's patch and minor
-  # updates need no comment.
-  approve:
-    name: approve
-    if: github.event_name == 'pull_request'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pull-requests: read
-    steps:
-      # Fails on a Dependabot branch that a person has rewritten: the comment is required then.
-      - id: dependabot
-        if: github.event.pull_request.user.login == 'dependabot[bot]'
-        continue-on-error: true
-        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3
-
-      - name: Look for the approve comment
-        if: >-
-          !contains(fromJSON('["version-update:semver-patch", "version-update:semver-minor"]'),
-          steps.dependabot.outputs.update-type)
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          approved=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
-            --jq '.[] | select(.user.login == "abashev" and (.body | ascii_downcase) == "approve") | .html_url')
-          if [ -z "$approved" ]; then
-            echo '::error::Waiting for abashev to comment "approve".'
-            exit 1
-          fi
-          echo "$approved"
-
-  # A pull request from a fork gets a read-only token, so it is merged by hand. GitHub may also refuse
-  # this token a workflow file that main has changed since: update the branch or merge by hand.
-  merge:
-    name: merge
-    if: github.event.pull_request.head.repo.full_name == github.repository
-    needs: approve
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write # merge
-      pull-requests: write # merge
-      actions: write # run Documentation
-    steps:
-      # A merge made with the workflow's own token starts no push-triggered workflow, so the deploy
-      # has to be started explicitly.
-      - name: Merge and deploy
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          gh pr merge "$PR" --squash --match-head-commit "$HEAD_SHA"
-          gh workflow run docs.yml --ref main
