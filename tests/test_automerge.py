@@ -137,6 +137,7 @@ class Reconcile(unittest.TestCase):
         self.comments.append(COMMENT)
         m.reconcile(self.pr)
         self.assertEqual(self.writes[0][1]["state"], "success")
+        self.assertEqual(self.writes[0][1]["description"], "Approved")
         self.merge.assert_called_once_with(self.pr, True)
         self.pr["head"]["sha"] = "new"
         m.reconcile(self.pr)
@@ -145,6 +146,7 @@ class Reconcile(unittest.TestCase):
         self.comments.clear()
         m.reconcile(self.pr)
         self.assertEqual(self.writes[-1][1]["state"], "pending")
+        self.assertEqual(self.writes[-1][1]["description"], "Waiting for abashev to comment approve")
         self.merge.assert_called_with(self.pr, False)
 
     def test_draft_revokes_status_without_updating_or_merging(self):
