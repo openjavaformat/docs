@@ -122,4 +122,6 @@ jobs:
           until [ "$(gh run view "$run" --json status --jq .status)" = completed ]; do sleep 5; done
           if [ "$(gh run view "$run" --json conclusion --jq .conclusion)" = failure ]; then
             gh run rerun "$run" --failed
+            # The end of this run starts update-pr-branch.yml, which skips a pull request with unfinished checks.
+            while sleep 5; [ "$(gh run view "$run" --json status --jq .status)" != completed ]; do :; done
           fi
