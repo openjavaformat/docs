@@ -98,10 +98,10 @@ jobs:
           $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
           COMMIT
           gh auth setup-git
-          git push --force origin "HEAD:refs/heads/$branch"
+          # Before the push: a branch left without a pull request would hold back the next run.
           open=$(gh pr list --head "$branch" --json number --jq '.[].number')
+          git push --force origin "HEAD:refs/heads/$branch"
           if [ -z "$open" ]; then
-            # Without its pull request the branch would hold back the next run.
             gh pr create --head "$branch" --title "Install the newest releases of open-java-format" \
               --body "Made by the \"$GITHUB_WORKFLOW\" workflow. The commit names the versions." ||
               { git push origin --delete "$branch"; exit 1; }
