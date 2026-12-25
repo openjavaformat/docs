@@ -73,9 +73,9 @@ jobs:
           GH_TOKEN: ${{ steps.bot.outputs.token }}
           ID: ${{ github.event.pull_request.node_id }}
         run: |
-          gh api graphql -f id="$ID" -f query='mutation($id: ID!) {
-            enablePullRequestAutoMerge(input: {pullRequestId: $id, mergeMethod: SQUASH}) { clientMutationId }
-          }'
+          gh api graphql -f query="mutation {
+            enablePullRequestAutoMerge(input: {pullRequestId: \"$ID\", mergeMethod: SQUASH}) { clientMutationId }
+          }"
 
   comment:
     name: comment

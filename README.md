@@ -68,9 +68,9 @@ Dependabot's patch and minor updates and the version bumps of the `follow-*` wor
 without a comment. Zensical, pinned in `requirements.txt`, is still pre-1.0, so that covers nearly every
 release of it: if one changes the site, see the [changelog](https://zensical.org/docs/changelog/).
 
-A pull request from a fork gets auto-merge with the comment. An approved one that falls behind `main` holds up the queue: the bot cannot push to
-it. Its author has to update the branch, which can turn auto-merge off; comment `approve` again then. To
-let the others pass, turn off its auto-merge.
+A pull request from a fork gets auto-merge with the comment. An approved one that falls behind `main` holds
+up the queue: the bot cannot push to it. Its author has to update the branch, which can turn auto-merge
+off; comment `approve` again then. To let the others pass, turn off its auto-merge.
 
 All of this runs as the GitHub App `openjavaformat-bot`. The secrets `BOT_CLIENT_ID` and `BOT_PRIVATE_KEY`
 must be in the Actions store and in the Dependabot store, the only one that runs started by Dependabot can
