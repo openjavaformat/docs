@@ -60,15 +60,15 @@ GitHub ignores it when a site is deployed by a workflow.
 
 ## Merging pull requests
 
-The required check `approve` is red until abashev comments `approve` on the pull request. Then forget it:
-`automerge.yml` approves it and turns on auto-merge, `update-pr-branch.yml` keeps bringing its branch up
-to date with `main`, and GitHub merges it once the build passes. The approval also covers later pushes.
+Every pull request gets auto-merge when it is opened, but the required check `approve` is red until abashev
+comments `approve` on it. Then forget it: `update-pr-branch.yml` keeps bringing its branch up to date with
+`main`, and GitHub merges it once the build passes. The approval also covers later pushes.
 
 Dependabot's patch and minor updates and the version bumps of the `follow-*` workflows join the same queue
 without a comment. Zensical, pinned in `requirements.txt`, is still pre-1.0, so that covers nearly every
 release of it: if one changes the site, see the [changelog](https://zensical.org/docs/changelog/).
 
-An approved pull request from a fork that falls behind `main` holds up the queue: the bot cannot push to
+A pull request from a fork gets auto-merge with the comment. An approved one that falls behind `main` holds up the queue: the bot cannot push to
 it. Its author has to update the branch, which can turn auto-merge off; comment `approve` again then. To
 let the others pass, turn off its auto-merge.
 
