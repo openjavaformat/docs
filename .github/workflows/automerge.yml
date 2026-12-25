@@ -107,7 +107,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh pr review "$PR" --approve
 
-      # GitHub runs jobs again for 30 days only: push to an older pull request, or close and reopen it.
+      # GitHub runs jobs again for 30 days only: push to an older pull request.
       - name: Run the approve check again
         env:
           GH_TOKEN: ${{ github.token }}
