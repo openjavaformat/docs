@@ -52,10 +52,11 @@ jobs:
             exit 1
           fi
 
-  # Not for forks: their runs get no secrets, so the comment turns it on.
+  # The comment turns it on for the rest: runs of forks get no secrets, and GitHub refuses it for drafts.
   auto-merge:
     name: auto-merge
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
     runs-on: ubuntu-latest
     steps:
       - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0

@@ -62,7 +62,8 @@ GitHub ignores it when a site is deployed by a workflow.
 
 Every pull request gets auto-merge when it is opened, but the required check `approve` is red until abashev
 comments `approve` on it. Then forget it: `update-pr-branch.yml` keeps bringing its branch up to date with
-`main`, and GitHub merges it once the build passes. The approval also covers later pushes.
+`main`, and GitHub merges it once the build passes. The approval also covers later pushes. A draft gets
+auto-merge with the comment: mark it ready for review first.
 
 Dependabot's patch and minor updates and the version bumps of the `follow-*` workflows join the same queue
 without a comment. Zensical, pinned in `requirements.txt`, is still pre-1.0, so that covers nearly every
