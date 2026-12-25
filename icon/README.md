@@ -10,6 +10,7 @@ it is deciding *where* to break and what to line up, not laying everything out u
 | `favicon.svg` | Same geometry, guide at full strength. Below ~24px contrast is what keeps the guide visible, not shape. |
 | `avatar.svg` | The mark on a white rounded square, for the GitHub organisation and marketplace tiles. |
 | `avatar-512.png`, `avatar-128.png` | Rasterised from `avatar.svg`; GitHub organisation avatars must be raster. |
+| [`bot-avatar.html`](bot-avatar.html) | Standalone avatar generator for `openjavaformat-bot`. |
 
 The site uses copies of two of these files: `overrides/.icons/ojf/logo.svg` is `icon.svg`, inlined as
 the header logo so that it inherits the header colour, and `docs/assets/favicon.svg` is
@@ -21,6 +22,15 @@ Regenerate the PNGs after editing the SVG:
 rsvg-convert -w 512 -h 512 icon/avatar.svg -o icon/avatar-512.png
 rsvg-convert -w 128 -h 128 icon/avatar.svg -o icon/avatar-128.png
 ```
+
+## GitHub bot avatar
+
+Open `icon/bot-avatar.html` in a browser from your local checkout. Choose a colour, eye position
+and eye shape. Check the 16px previews on both backgrounds, then download the 512×512 PNG for
+GitHub or the SVG for editing. The previews are circular and the files are square.
+
+The filename records your choices. To recreate `inline-A2-B3-C1.png`, click **Reset**, then
+select **A2**, **B3** and **C1**.
 
 ## What not to break
 
