@@ -2,7 +2,7 @@ name: Approve and auto-merge
 
 # The required check approve is red until github-actions has approved the pull request. It does so for
 # Dependabot's patch and minor updates and for openjavaformat-bot's pull requests at once, and for everything
-# else when abashev comments "approve". Every pull request gets auto-merge when it is opened, and
+# else when abashev comments "approve". Every pull request into main gets auto-merge when it is opened, and
 # update-pr-branch.yml keeps an approved one up to date with main. The approval covers later pushes too.
 #
 # openjavaformat-bot is our GitHub App. It turns on auto-merge, because a merge made with the workflow's own
@@ -52,11 +52,13 @@ jobs:
             exit 1
           fi
 
-  # The comment turns it on for the rest: runs of forks get no secrets, and GitHub refuses it for drafts.
+  # The comment turns it on for the rest: runs of forks get no secrets, GitHub refuses it for drafts, and
+  # only main has a ruleset that holds a pull request back.
   auto-merge:
     name: auto-merge
     if: >-
-      github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+      github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft &&
+      github.base_ref == 'main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
@@ -68,15 +70,11 @@ jobs:
           permission-pull-requests: write
           permission-workflows: write # the pull request may change a workflow
 
-      # Not "gh pr merge --auto": without an active ruleset that merges at once, and this fails.
+      # Merges at once if nothing holds the pull request back, so main must keep its ruleset.
       - name: Enable auto-merge
         env:
           GH_TOKEN: ${{ steps.bot.outputs.token }}
-          ID: ${{ github.event.pull_request.node_id }}
-        run: |
-          gh api graphql -f query="mutation {
-            enablePullRequestAutoMerge(input: {pullRequestId: \"$ID\", mergeMethod: SQUASH}) { clientMutationId }
-          }"
+        run: gh pr merge "$PR" --auto --squash
 
   comment:
     name: comment
