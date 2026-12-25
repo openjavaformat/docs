@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inline · Open Java Format bot avatar</title>
+  <style>
+    * { box-sizing: border-box }
+    body { background: #f3f5f8; color: #101418; margin: 0; font: 15px system-ui }
+    main { max-width: 1050px; margin: 6vh auto; padding: 16px }
+    header, .row, .examples { display: flex; align-items: center; justify-content: space-between }
+    header { margin: 0 6px 22px }
+    header span { font-size: 12px; letter-spacing: 1px; color: #4d5a70 }
+    h1 { margin: 0; font-size: 30px }
+    article { display: grid; grid-template-columns: 32% 1fr; gap: 16px }
+    aside, section { background: white; border-radius: 20px; padding: 22px; min-width: 0 }
+    aside { display: flex; flex-direction: column; justify-content: center; text-align: center; gap: 18px }
+    svg { display: block; border-radius: 50%; max-width: 100%; height: auto; margin: auto }
+    #hero svg { width: 218px }
+    .examples { justify-content: space-evenly; padding: 8px; border-radius: 12px }
+    .examples svg { margin: 0 }
+    .dark { background: #0d1117 }
+    button, a {
+      color: inherit;
+      background: white;
+      border-radius: 10px;
+      border: 1px solid #dfe3e8;
+      padding: 10px 4px;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 600;
+    }
+    button:hover, a:hover { background: #eff4ff }
+    button[aria-pressed=true] {
+      background: #edf3ff;
+      box-shadow: inset 0 0 0 2px #2356d6;
+      border-color: transparent;
+      color: #1845b4;
+    }
+    #reset { padding: 9px 16px; font-size: 13px }
+    #code { font-weight: 650 }
+    h2 { font-size: 16px; margin: 0 0 12px }
+    .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 26px }
+    .grid:first-of-type { grid-template-columns: repeat(6, 1fr) }
+    .grid:last-child { margin: 0 }
+    .grid button { font-size: 13px; min-width: 0; overflow-wrap: anywhere }
+    .grid svg { margin-bottom: 7px }
+    .row { gap: 7px }
+    .row a:not([hidden]) { flex: 1; display: grid; place-items: center; min-height: 44px; text-decoration: none }
+    #png { background: #141c28; color: white }
+    #png:hover { background: #304560 }
+    small, p { color: #465367 }
+    #result { border-top: 1px solid #dfe3e8; padding-top: 12px; font-size: 13px; line-height: 1.45 }
+    #result img { display: block; margin: 10px auto }
+    @media (max-width: 800px) {
+      article { display: block }
+      main { margin: 0 auto }
+      aside { margin-bottom: 12px; gap: 9px; padding: 12px }
+      #hero svg { width: 125px }
+      section { padding: 12px }
+      .grid { grid-template-columns: repeat(4, 1fr) }
+      .grid:first-of-type { grid-template-columns: repeat(3, 1fr) }
+      header span { display: none }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Inline</h1>
+    <span>OPEN JAVA FORMAT &nbsp; / &nbsp; GITHUB BOT</span>
+    <button id="reset">Reset</button>
+  </header>
+  <article>
+    <aside>
+      <div id="hero"></div>
+      <div id="code" aria-live="polite"></div>
+      <div aria-hidden="true">
+        <div class="examples"></div>
+        <div class="examples dark"></div>
+      </div>
+      <div class="row">
+        <a id="png" download>PNG 512 × 512</a>
+        <a id="svg" download>SVG</a>
+      </div>
+      <small>Both files keep the square background.</small>
+      <div id="result" hidden aria-live="polite">
+        <strong id="filename"></strong>
+        <img alt="PNG preview" width="128" height="128">
+        <p>If the download did not start, right-click the square image and choose “Save image as…”.</p>
+      </div>
+      <p id="error" role="alert" hidden>Could not generate the PNG. Try a recent browser or download the SVG.</p>
+    </aside>
+    <section id="controls"></section>
+  </article>
+</main>
+<script>
+  const colors = [
+    ['Original', '#101418', '#ffffff', '#56f4c7'],
+    ['Paper', '#f3f5f8', '#101418', '#008875'],
+    ['Mint', '#56efc4', '#101418', '#08705b'],
+    ['Cobalt', '#2744d9', '#ffffff', '#91ffdc'],
+    ['Lilac', '#271a46', '#d5baff', '#ff907e'],
+    ['Amber', '#ffbd32', '#181921', '#a14114']
+  ];
+  // Left eye x, right eye x and shared y in the 96-unit viewBox.
+  const positions = [
+    ['Default', 37.5, 52.5, 28.5],
+    ['Left', 25, 40, 28.5],
+    ['Center', 34, 49, 28.5],
+    ['Right', 43, 58, 28.5],
+    ['Wide', 30, 53, 28.5],
+    ['Close', 36, 47, 28.5],
+    ['Down', 37.5, 52.5, 31]
+  ];
+  const shapes = ['Default', 'Round', 'Square', 'Smile', 'Wink', 'Uneven', 'Squint'];
+
+  function rect(x, y, width, height, radius) {
+    return `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="${radius}"/>`;
+  }
+
+  function avatar({color, position, shape}, size = 512) {
+    const [, background, ink, guide] = colors[color];
+    const [, left, right, y] = positions[position];
+
+    function eye(x) {
+      switch (shapes[shape]) {
+        case 'Round':
+          return `<circle cx="${x}" cy="${y}" r="4.5"/>`;
+        case 'Square':
+          return rect(x - 4, y - 5, 8, 10, 1.5);
+        case 'Smile': {
+          // Narrow the arcs when the eyes are close together.
+          const [radius, rise, stroke] = right - left < 13 ? [3, 9, 3.8] : [4, 10, 4.5];
+          return `<path d="M${x - radius} ${y + 2} q${radius} -${rise} ${2 * radius} 0"
+                        fill="none" stroke="${background}" stroke-linecap="round" stroke-width="${stroke}"/>`;
+        }
+        case 'Wink':
+          if (x === right) return rect(x - 4.8, y - 1.6, 9.6, 4.6, 2.3);
+          break;
+        case 'Uneven':
+          if (x === right) return rect(x - 3.5, y - 3.5, 7, 7, 3.5);
+          break;
+        case 'Squint':
+          return rect(x - 4.5, y - 2.5, 9, 5, 2.5);
+      }
+      return rect(x - 3.5, y - 6.5, 7, 13, 3.5);
+    }
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 96 96">
+      <title>Inline — Open Java Format bot</title>
+      <rect width="96" height="96" fill="${background}"/>
+      <g fill="${guide}">
+        ${rect(74, 18, 5, 13, 2.5)}
+        ${rect(74, 41.5, 5, 13, 2.5)}
+        ${rect(74, 65, 5, 13, 2.5)}
+      </g>
+      <g fill="${ink}">
+        ${rect(15, 17, 53, 23, 11.5)}
+        ${rect(33, 45, 26, 8, 4)}
+        ${rect(33, 58, 35, 8, 4)}
+        ${rect(33, 71, 14, 8, 4)}
+      </g>
+      <g fill="${background}">${eye(left)}${eye(right)}</g>
+    </svg>`;
+  }
+
+  // Prepare the PNG synchronously so the download link works on the first click.
+  function rasterize(svg) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = svg.width.baseVal.value;
+    const ctx = canvas.getContext('2d');
+    const scale = canvas.width / svg.viewBox.baseVal.width;
+    ctx.scale(scale, scale);
+    for (const shape of svg.querySelectorAll('rect, circle, path')) {
+      const number = attr => Number(shape.getAttribute(attr));
+      if (shape.localName === 'path') {
+        ctx.strokeStyle = shape.getAttribute('stroke');
+        ctx.lineWidth = number('stroke-width');
+        ctx.lineCap = shape.getAttribute('stroke-linecap');
+        ctx.stroke(new Path2D(shape.getAttribute('d')));
+        continue;
+      }
+      ctx.fillStyle = shape.closest('[fill]').getAttribute('fill');
+      ctx.beginPath();
+      if (shape.localName === 'circle') {
+        ctx.arc(number('cx'), number('cy'), number('r'), 0, 2 * Math.PI);
+      } else {
+        ctx.roundRect(number('x'), number('y'), number('width'), number('height'), number('rx'));
+      }
+      ctx.fill();
+    }
+    return canvas.toDataURL('image/png');
+  }
+
+  const get = id => document.getElementById(id);
+  const defaults = {color: 0, position: 0, shape: 0};
+  const chosen = {...defaults};
+
+  function updateExports(svg, name) {
+    get('svg').href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    get('svg').download = name + '.svg';
+    const png = get('png');
+    try {
+      png.href = rasterize(get('hero').querySelector('svg'));
+      png.download = name + '.png';
+      get('filename').textContent = png.download;
+      get('result').querySelector('img').src = png.href;
+      png.hidden = false;
+      get('error').hidden = true;
+    } catch (error) {
+      png.removeAttribute('href');
+      png.hidden = true;
+      get('result').hidden = true;
+      get('error').hidden = false;
+      console.error(error);
+    }
+  }
+
+  const groups = [
+    {group: 'color', title: 'Color', options: colors.map(([name]) => name), label: i => 'A' + (i + 1)},
+    {group: 'position', title: 'Eye position', options: positions.map(([name]) => name), label: i => i ? 'B' + i : ''},
+    {group: 'shape', title: 'Eye shape', options: shapes, label: i => i ? 'C' + i : ''}
+  ];
+  const controls = [];
+
+  function refresh() {
+    const codes = groups.map(({group, label}) => label(chosen[group])).filter(Boolean);
+    const svg = avatar(chosen);
+    get('hero').innerHTML = svg;
+    get('code').textContent = codes.join(' + ');
+    updateExports(svg, 'inline-' + codes.join('-'));
+    for (const panel of document.querySelectorAll('.examples')) {
+      panel.innerHTML = [48, 32, 24, 16].map(size => avatar(chosen, size)).join('');
+    }
+    for (const {button, group, index, caption} of controls) {
+      button.setAttribute('aria-pressed', chosen[group] === index);
+      button.innerHTML = avatar({...chosen, [group]: index}, 60) + caption;
+    }
+  }
+
+  for (const {group, title, options, label} of groups) {
+    const heading = document.createElement('h2');
+    heading.textContent = title;
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    get('controls').append(heading, grid);
+    options.forEach((name, index) => {
+      const button = document.createElement('button');
+      const caption = label(index) || name;
+      controls.push({button, group, index, caption});
+      button.title = name;
+      button.setAttribute('aria-label', [label(index), name].filter(Boolean).join(' '));
+      button.onclick = () => {
+        chosen[group] = index;
+        refresh();
+      };
+      grid.append(button);
+    });
+  }
+
+  get('reset').onclick = () => {
+    Object.assign(chosen, defaults);
+    refresh();
+  };
+  get('png').onclick = () => { get('result').hidden = false; };
+  refresh();
+</script>
+</body>
+</html>
