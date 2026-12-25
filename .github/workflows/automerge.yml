@@ -68,15 +68,11 @@ jobs:
           permission-pull-requests: write
           permission-workflows: write # the pull request may change a workflow
 
-      # Not "gh pr merge --auto": without an active ruleset that merges at once, and this fails.
+      # Merges at once if nothing holds the pull request back, so main must keep its ruleset.
       - name: Enable auto-merge
         env:
           GH_TOKEN: ${{ steps.bot.outputs.token }}
-          ID: ${{ github.event.pull_request.node_id }}
-        run: |
-          gh api graphql -f query="mutation {
-            enablePullRequestAutoMerge(input: {pullRequestId: \"$ID\", mergeMethod: SQUASH}) { clientMutationId }
-          }"
+        run: gh pr merge "$PR" --auto --squash
 
   comment:
     name: comment
