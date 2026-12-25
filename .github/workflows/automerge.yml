@@ -80,13 +80,19 @@ jobs:
     name: comment
     if: >-
       github.event.issue.pull_request && github.event.comment.user.login == 'abashev' &&
-      github.event.comment.body == 'approve'
+      startsWith(github.event.comment.body, 'approve')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       actions: write # run the approve check again
       pull-requests: write # approve
     steps:
+      # GitHub can leave a line break after the word, and expressions have no trim.
+      - name: Check that the comment says only "approve"
+        env:
+          BODY: ${{ github.event.comment.body }}
+        run: tr -d '[:space:]' <<< "$BODY" | grep -ix approve
+
       - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         id: bot
         with:
