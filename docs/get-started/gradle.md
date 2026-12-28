@@ -143,10 +143,10 @@ that code as well.
 A newer Java does not teach 17.x newer syntax. On Java 21 and later it still stops with an error at a
 record pattern, a `when` guard or an unnamed variable `_`.
 
-One difference comes from the Java that runs the formatter. An import that only a `///` comment
-mentions stays on Java 23 and later, where such a comment is documentation, and is removed as unused
-on an older Java. That holds for 17.1.0 and for 21.1.4; 21.2.0 keeps the import on every Java it runs
-on.
+The output can also depend on the Java that runs the formatter, in `///` comments, which Java 23 and
+later read as documentation. There, 17.1.0 and 21.1.4 keep an import that only such a comment
+mentions, can move a `///` line under a trailing `///` comment above it, and drop a `///` line right
+after a JBang header. 21.2.0 has none of these differences.
 
 ## Multi-project builds
 
