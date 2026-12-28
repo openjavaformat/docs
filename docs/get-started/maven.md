@@ -56,6 +56,9 @@ On every file that javac 17 parses, {{ ojf_17_version }} formats exactly as {{ o
 so a build that checks the format on JDK 17 in one place and on JDK 21 in another sees one output.
 Syntax newer than Java 17 needs 21.x.
 
+17.x also runs when Maven runs on Java 21 or later. A build that always does takes 21.x, even if it
+compiles for Java 17 or older; see [17.x on Java 21 and later](gradle.md#17x-on-java-21-and-later).
+
 Dependabot offers 21.x to such a build, as a major version up. To keep it on 17.x, ignore the major
 updates:
 

@@ -83,7 +83,7 @@ later. Unlike the Gradle step, it needs no `--add-exports` flags.
 On Java 17 to 20, name {{ ojf_17_version }} as the version, the formatter built for Java 17. On every
 file that javac 17 parses it formats exactly as {{ ojf_17_native_version }}, so a build that checks the
 format on JDK 17 in one place and on JDK 21 in another sees one output. Syntax newer than Java 17
-needs 21.x.
+needs 21.x. 17.x also runs on [Java 21 and later](gradle.md#17x-on-java-21-and-later).
 
 ``` xml title="pom.xml"
 <plugin>
