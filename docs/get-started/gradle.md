@@ -140,8 +140,8 @@ Choose the line by the Java that runs Gradle, not by the Java your code is compi
 always runs on Java 21 or later takes 21.x, even if it compiles for Java 17 or older: 21.x formats
 that code as well.
 
-A newer Java does not teach 17.x newer syntax. On Java 21 and later it still stops with an error at a
-record pattern, a `when` guard or an unnamed variable `_`.
+A newer Java does not make 17.x a formatter for newer syntax. On Java 21 and later it still stops with
+an error at a record pattern, a `when` guard or an unnamed variable `_`.
 
 The output can also depend on the Java that runs the formatter, in `///` comments, which Java 23 and
 later read as documentation. There, 17.1.0 and 21.1.4 keep an import that only such a comment
