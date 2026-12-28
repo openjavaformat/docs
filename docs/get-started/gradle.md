@@ -134,7 +134,8 @@ updates:
 ### 17.x on Java 21 and later
 
 Java 17 is the oldest version that 17.x runs on, not the only one: a Gradle daemon on Java 21 or later
-loads it too. That suits a build that runs on Java 17 in one place and on a newer Java in another.
+loads it too. That suits a build that runs on Java 17 in one place and on a newer Java in another. The
+17 line itself is tested on Java 17 only.
 
 Choose the line by the Java that runs Gradle, not by the Java your code is compiled for. A build that
 always runs on Java 21 or later takes 21.x, even if it compiles for Java 17 or older: 21.x formats
