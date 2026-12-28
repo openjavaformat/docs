@@ -103,7 +103,7 @@ A Gradle daemon on Java 17 to 20 cannot load the plugin above, which is built fo
 
 On every file that javac 17 parses, a 17.x formats exactly as the 21.x of the same minor version:
 {{ ojf_17_version }} as {{ ojf_17_native_version }}. Syntax newer than Java 17 needs 21.x. The rest of
-this page holds for 17.x as well.
+this page holds for 17.x as well, and 17.x also runs on [Java 21 and later](#17x-on-java-21-and-later).
 
 17.x has no native binary of its own. With `openjavaformat.native.formatter`, name the 21 release
 whose binary the plugin runs; the binary does not depend on the JDK the build runs on:
@@ -130,6 +130,24 @@ updates:
       - dependency-name: "dev.openjavaformat*"
         update-types: ["version-update:semver-major"]
 ```
+
+### 17.x on Java 21 and later
+
+Java 17 is the oldest version that 17.x runs on, not the only one: a Gradle daemon on Java 21 or later
+loads it too. That suits a build that runs on Java 17 in one place and on a newer Java in another. The
+17 line itself is tested on Java 17 only.
+
+Choose the line by the Java that runs Gradle, not by the Java your code is compiled for. A build that
+always runs on Java 21 or later takes 21.x, even if it compiles for Java 17 or older: 21.x formats
+that code as well.
+
+A newer Java does not make 17.x a formatter for newer syntax. On Java 21 and later it still stops with
+an error at a record pattern, a `when` guard or an unnamed variable `_`.
+
+The output can also depend on the Java that runs the formatter, in `///` comments, which Java 23 and
+later read as documentation. There, 17.1.0 and 21.1.4 keep an import that only such a comment
+mentions, can move a `///` line under a trailing `///` comment above it, and drop a `///` line right
+after a JBang header. 21.2.0 has none of these differences.
 
 ## Multi-project builds
 
