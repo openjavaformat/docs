@@ -2,17 +2,19 @@
 
 open-java-format has one style and no options. A few libraries are written so that a chain of calls
 reads as one phrase, and the general rule of one call per line cuts that phrase apart. Some tools read
-instructions from comments in the code, and the general rule of a space after `//` hides them. For
-those the formatter carries a rule of its own.
+instructions from comments in the code, and the general rule of a space after `//` hides them. Some
+annotations belong to a type, and the general rule of a line for each annotation takes them away from
+it. For those the formatter carries a rule of its own.
 
-A library rule is built in, so there is nothing to configure. It goes by names, of methods or of
-directives, because the formatter sees syntax and not types, and it leaves alone any code that does
-not match.
+A library rule is built in, so there is nothing to configure. It goes by names, of methods, of
+directives or of annotations, because the formatter sees syntax and not types, and it leaves alone
+any code that does not match.
 
 | Library | What the rule does |
 | --- | --- |
 | [Flogger](flogger.md) | Keeps the logger and its fluent calls on one line in front of `log(` |
 | [JBang](jbang.md) | Keeps `//DEPS` and the other directives at the top of a script as written |
+| [JSpecify](jspecify.md) | Keeps `@Nullable` and `@NonNull`, also those of the Checker Framework, next to the type they annotate |
 
 ## Proposing a rule
 

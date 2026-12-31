@@ -3,9 +3,9 @@
 ## From palantir-java-format
 
 open-java-format formats with the code of palantir-java-format 2.98.0, under new names and built in
-the open. The output is the same except for the fixes below, each with the release that brought it,
+the open. The output is the same except for the changes below, each with the release that brought it,
 and any later change to it comes with a new minor version, see [Versions](about.md#versions).
-Anywhere else, switching produces no formatting diff. Since 21.0.0 the fixes move enough code that
+Anywhere else, switching produces no formatting diff. Since 21.0.0 they move enough code that
 the switch is best taken with one reformatting run, in a commit of its own.
 
 - Since 2.98.0.3 ([#32](https://github.com/openjavaformat/open-java-format/issues/32),
@@ -63,6 +63,11 @@ the switch is best taken with one reformatting run, in a commit of its own.
   file that was formatted before keeps its broken markers: fix them by hand once.
 - Since 21.0.0 ([#150](https://github.com/openjavaformat/open-java-format/pull/150)): a `// MOE:`
   comment too long for its line wraps like any other line comment.
+- Since 21.3.0 ([#393](https://github.com/openjavaformat/open-java-format/pull/393)): `@Nullable` and
+  `@NonNull` of JSpecify and of the Checker Framework go next to the type they annotate, after the
+  modifiers and on its line, so `@Nullable` above `public String name()` becomes
+  `public @Nullable String name()`. This is a change of style and not a fix, see
+  [JSpecify](library-rules/jspecify.md).
 
 Checked on 341 source files, about 24,000 lines: palantir-java-format 2.98.0 and open-java-format
 2.98.0.2 give byte-identical output. On the JDK 21 sources, 2.98.0.3 reformats 5 of the files that
@@ -73,7 +78,9 @@ present in the source. The class name, tab and JBang fixes change nothing there:
 the JDK runs through a one-letter class, no comment ends in a tab, and no file opens like a JBang
 script. On the same sources 21.0.0 reformats 1,023 of the 15,620 files that 2.98.0.6 leaves
 unchanged when run again: it joins string literals in 732 of them and moves the pieces of wrapped
-strings in 292, one file having both. Its other fixes change nothing there.
+strings in 292, one file having both. Its other fixes change nothing there. The annotations of 21.3.0
+were checked on 5,298 source files of Spring, Guava, Caffeine and Vert.x, where they change 829 places
+in 384 files.
 
 The Java packages are unchanged as well. Only the names in your build and your scripts change.
 
