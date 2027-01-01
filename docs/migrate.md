@@ -78,9 +78,9 @@ present in the source. The class name, tab and JBang fixes change nothing there:
 the JDK runs through a one-letter class, no comment ends in a tab, and no file opens like a JBang
 script. On the same sources 21.0.0 reformats 1,023 of the 15,620 files that 2.98.0.6 leaves
 unchanged when run again: it joins string literals in 732 of them and moves the pieces of wrapped
-strings in 292, one file having both. Its other fixes change nothing there. The annotations of 21.3.0
-were checked on 5,298 source files of Spring, Guava, Caffeine and Vert.x, where they change 829 places
-in 384 files, and on the 2,136 of jOOQ, which uses JetBrains' annotations: 23,280 places in 623 files.
+strings in 292, one file having both. Its other fixes change nothing there. The rule for
+annotations of 21.3.0 was checked on 5,298 source files of Spring, Guava, Caffeine and Vert.x, where it
+changes 384, and on the 2,136 of jOOQ, which uses JetBrains' annotations, where it changes 623.
 
 The Java packages are unchanged as well. Only the names in your build and your scripts change.
 
