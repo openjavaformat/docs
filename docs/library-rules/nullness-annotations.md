@@ -5,6 +5,8 @@ not about the method or the field declared with it. It is formatted as part of t
 it, after the modifiers, and on its line.
 
 ``` java title="Default rules"
+import org.jspecify.annotations.Nullable;
+
 interface Users {
     @Nullable
     User find(String name);
@@ -26,6 +28,8 @@ class Session {
 ```
 
 ``` java title="With the rule for nullness annotations"
+import org.jspecify.annotations.Nullable;
+
 interface Users {
     @Nullable User find(String name);
 
