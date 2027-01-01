@@ -75,6 +75,7 @@ These stay as they were:
 - An annotation on a generic method outside of any class, because the Java compiler does not accept
   it after the type parameters there.
 
-The rule came in 21.3.0 ([#382](https://github.com/openjavaformat/open-java-format/issues/382)).
+The rule came in 21.3.0 ([#382](https://github.com/openjavaformat/open-java-format/issues/382)); 17.x
+does not have it yet.
 google-java-format has kept those of JSpecify and the Checker Framework on the line of their type since
 1.16.0, but does not move them past the modifiers.
