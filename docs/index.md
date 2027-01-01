@@ -206,5 +206,5 @@ hook that reads the same file and runs the same check.
 The output is the same as palantir-java-format 2.98.0's, except for bug fixes and for annotations such
 as [JSpecify's `@Nullable`](library-rules/nullness-annotations.md), which go next to their type. The Java packages
 are unchanged. Migrating means changing the coordinates and, since 21.0.0, one reformatting run in a
-commit of its own: [Migrate](migrate.md) lists every name that changes and every fix, and any later
-change to the output comes with a new minor version, see [Versions](about.md#versions).
+commit of its own: [Migrate](migrate.md) lists every name that changes and every change to the
+output, and any later one comes with a new minor version, see [Versions](about.md#versions).
