@@ -72,4 +72,4 @@ These stay as they were:
 
 The rule came in 21.3.0 ([#382](https://github.com/openjavaformat/open-java-format/issues/382)).
 google-java-format has kept those of JSpecify and the Checker Framework on the line of their type since
-1.12.0, but does not move them past the modifiers.
+1.16.0, but does not move them past the modifiers.
