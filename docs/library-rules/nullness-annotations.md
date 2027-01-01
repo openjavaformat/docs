@@ -47,7 +47,8 @@ class Session {
 ```
 
 Other annotations, such as `@Deprecated` here, keep a line of their own above the declaration. Moving
-an annotation next to its type does not change what it means to the compiler.
+an annotation next to its type does not change what it means to the compiler, with
+[one exception in Eclipse](#jetbrains-annotations-and-the-eclipse-compiler).
 
 ## When it applies
 
@@ -74,26 +75,37 @@ These stay as they were:
 - An annotation on a class, a constructor, an enum constant or a `var`, where there is no type to move
   to.
 - An annotation on a generic method outside of any class, because the Java compiler does not accept
-  it after the type parameters there. JetBrains' stay too, though they would stop before them.
+  it after the type parameters there.
 
 The rule came in 21.3.0 ([#382](https://github.com/openjavaformat/open-java-format/issues/382)); 17.x
 does not have it yet.
 google-java-format has kept the annotations of JSpecify and the Checker Framework on the line of their
 type since 1.16.0, but does not move them past the modifiers.
 
-## JetBrains' annotations on generic methods
+## JetBrains' annotations and the Eclipse compiler
 
-On a generic method, JetBrains' annotations go before the type parameters, and those of JSpecify and
-the Checker Framework after them, next to the type:
+On a generic method the annotation goes after the type parameters, next to the type:
 
 ```java
-public @NotNull <T> T first(List<T> values) { // JetBrains
-public <T> @NonNull T first(List<T> values) { // JSpecify
+public <T> @NotNull T first(List<T> values) {
 ```
 
-The reason is the compiler of Eclipse, which the Java extension of VS Code uses too. Unlike `javac`,
-it does not take an annotation that applies to methods after the type parameters. With old versions of
-JetBrains' annotations, such as 13.0, which did not apply to types yet, the code does not compile; with
-newer ones the method loses the annotation. Eclipse has
-[an open issue](https://github.com/eclipse-jdt/eclipse.jdt.core/issues/271) for this. An annotation
-that you wrote after the type parameters stays there.
+`javac` accepts this with every version of JetBrains' annotations. The compiler of Eclipse, which the
+Java extension of VS Code uses too, does not accept it with version 13.0 or with `annotations-java5`,
+whose annotations do not apply to types:
+
+```
+The annotation @NotNull is disallowed for this location
+```
+
+Version 13.0 is from 2013, but the Kotlin standard library still brings it. If you see this error, do
+one of these:
+
+- Update `org.jetbrains:annotations` to 15.0 or later.
+- Compile with `javac`.
+- Wait for the fix in Eclipse: it has
+  [an open issue](https://github.com/eclipse-jdt/eclipse.jdt.core/issues/271) for this.
+
+With 15.0 or later the code compiles in Eclipse, but the class file has the annotation on the return
+type only, and not on the method as well. This matters only to tools that read JetBrains' annotations
+of methods from class files. The annotations of JSpecify and the Checker Framework are not affected.
