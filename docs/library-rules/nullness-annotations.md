@@ -64,6 +64,22 @@ The formatter knows them by the imports of the file, those of a whole package in
 qualified name. The rule covers the return types of methods and the types of fields, parameters,
 record components and local variables.
 
+### JetBrains' annotations on generic methods
+
+On a generic method, JetBrains' annotations go before the type parameters, and those of JSpecify and
+the Checker Framework after them, next to the type:
+
+```java
+public @NotNull <T> T first(List<T> values) { // JetBrains
+public <T> @NonNull T first(List<T> values) { // JSpecify
+```
+
+The reason is the compiler of Eclipse, which the Java extension of VS Code uses too. Unlike `javac`,
+it does not take an annotation that applies to methods after the type parameters: depending on the
+version of JetBrains' annotations, the code does not compile, or the method loses the annotation.
+Eclipse has [an open issue](https://github.com/eclipse-jdt/eclipse.jdt.core/issues/271) for this. An
+annotation that you wrote after the type parameters stays there.
+
 These stay as they were:
 
 - An annotation of the same name from another library. JSR 305's `@Nullable` applies to declarations
