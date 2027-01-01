@@ -14,7 +14,7 @@ any code that does not match.
 | --- | --- |
 | [Flogger](flogger.md) | Keeps the logger and its fluent calls on one line in front of `log(` |
 | [JBang](jbang.md) | Keeps `//DEPS` and the other directives at the top of a script as written |
-| [JSpecify](jspecify.md) | Keeps `@Nullable` and `@NonNull`, also those of the Checker Framework, next to the type they annotate |
+| [JSpecify, JetBrains, Checker Framework](nullness-annotations.md) | Keeps `@Nullable`, `@NonNull` and `@NotNull` next to the type they annotate |
 
 ## Proposing a rule
 

@@ -1,4 +1,4 @@
-# JSpecify
+# Nullness annotations
 
 An annotation such as `@Nullable` of [JSpecify](https://jspecify.dev/) says something about a type,
 not about the method or the field declared with it. It is formatted as part of the type: right before
@@ -25,7 +25,7 @@ class Session {
 }
 ```
 
-``` java title="With the JSpecify rule"
+``` java title="With the rule for nullness annotations"
 interface Users {
     @Nullable User find(String name);
 
@@ -47,11 +47,14 @@ an annotation next to its type does not change what it means to the compiler.
 
 ## When it applies
 
-To four annotations, which apply to types and not to methods or fields:
+To six annotations, all of which apply to types:
 
 - `Nullable` and `NonNull` of JSpecify, from `org.jspecify.annotations`.
 - `Nullable` and `NonNull` of the [Checker Framework](https://checkerframework.org/), from
   `org.checkerframework.checker.nullness.qual`.
+- `Nullable` and `NotNull` of [JetBrains](https://github.com/JetBrains/java-annotations), from
+  `org.jetbrains.annotations`. They apply to methods and fields too, and code has them on either side
+  of the modifiers: the rule gives both the same layout.
 
 The formatter knows them by the imports of the file, those of a whole package included, or by their
 qualified name. The rule covers the return types of methods and the types of fields, parameters,
@@ -59,9 +62,8 @@ record components and local variables.
 
 These stay as they were:
 
-- An annotation of the same name from another library. JetBrains' `@Nullable` also applies to methods
-  and fields, and JSR 305's applies to declarations only, so both are written with the declaration, on
-  a line of their own.
+- An annotation of the same name from another library. JSR 305's `@Nullable` applies to declarations
+  and not to types, so the default rules format it.
 - An annotation with a comment right after it, as in `@Nullable // until the first login`, because
   the comment may be about the annotation.
 - An annotation on a class, a constructor or an enum constant, where there is no type to move to.
@@ -69,5 +71,5 @@ These stay as they were:
   it after the type parameters there.
 
 The rule came in 21.3.0 ([#382](https://github.com/openjavaformat/open-java-format/issues/382)).
-google-java-format has kept the same annotations on the line of their type since 1.12.0, but does not
-move them past the modifiers.
+google-java-format has kept those of JSpecify and the Checker Framework on the line of their type since
+1.12.0, but does not move them past the modifiers.

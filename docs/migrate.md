@@ -64,10 +64,10 @@ the switch is best taken with one reformatting run, in a commit of its own.
 - Since 21.0.0 ([#150](https://github.com/openjavaformat/open-java-format/pull/150)): a `// MOE:`
   comment too long for its line wraps like any other line comment.
 - Since 21.3.0 ([#393](https://github.com/openjavaformat/open-java-format/pull/393)): `@Nullable` and
-  `@NonNull` of JSpecify and of the Checker Framework go next to the type they annotate, after the
-  modifiers and on its line, so `@Nullable` above `public String name()` becomes
-  `public @Nullable String name()`. This is a change of style and not a fix, see
-  [JSpecify](library-rules/jspecify.md).
+  `@NonNull` of JSpecify and of the Checker Framework, and JetBrains' `@Nullable` and `@NotNull`, go
+  next to the type they annotate, after the modifiers and on its line, so `@Nullable` above
+  `public String name()` becomes `public @Nullable String name()`. This is a change of style and not a
+  fix, see [Nullness annotations](library-rules/nullness-annotations.md).
 
 Checked on 341 source files, about 24,000 lines: palantir-java-format 2.98.0 and open-java-format
 2.98.0.2 give byte-identical output. On the JDK 21 sources, 2.98.0.3 reformats 5 of the files that
@@ -80,7 +80,7 @@ script. On the same sources 21.0.0 reformats 1,023 of the 15,620 files that 2.98
 unchanged when run again: it joins string literals in 732 of them and moves the pieces of wrapped
 strings in 292, one file having both. Its other fixes change nothing there. The annotations of 21.3.0
 were checked on 5,298 source files of Spring, Guava, Caffeine and Vert.x, where they change 829 places
-in 384 files.
+in 384 files, and on the 2,136 of jOOQ, which uses JetBrains' annotations: 23,290 places in 623 files.
 
 The Java packages are unchanged as well. Only the names in your build and your scripts change.
 
