@@ -63,7 +63,8 @@ record components and local variables.
 These stay as they were:
 
 - An annotation of the same name from another library. JSR 305's `@Nullable` applies to declarations
-  and not to types, so the default rules format it.
+  and not to types, so the default rules format it. Others that do apply to types, such as Eclipse's,
+  are not on the list yet: [propose them](index.md#proposing-a-rule).
 - An annotation with a comment right after it, as in `@Nullable // until the first login`, because
   the comment may be about the annotation.
 - An annotation on a class, a constructor or an enum constant, where there is no type to move to.
