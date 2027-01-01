@@ -80,7 +80,7 @@ script. On the same sources 21.0.0 reformats 1,023 of the 15,620 files that 2.98
 unchanged when run again: it joins string literals in 732 of them and moves the pieces of wrapped
 strings in 292, one file having both. Its other fixes change nothing there. The annotations of 21.3.0
 were checked on 5,298 source files of Spring, Guava, Caffeine and Vert.x, where they change 829 places
-in 384 files, and on the 2,136 of jOOQ, which uses JetBrains' annotations: 23,290 places in 623 files.
+in 384 files, and on the 2,136 of jOOQ, which uses JetBrains' annotations: 23,280 places in 623 files.
 
 The Java packages are unchanged as well. Only the names in your build and your scripts change.
 
