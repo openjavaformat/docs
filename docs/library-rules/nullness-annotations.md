@@ -51,7 +51,7 @@ an annotation next to its type does not change what it means to the compiler.
 
 ## When it applies
 
-To six annotations, all of which apply to types:
+To six annotations, each of which says something about a type:
 
 - `Nullable` and `NonNull` of JSpecify, from `org.jspecify.annotations`.
 - `Nullable` and `NonNull` of the [Checker Framework](https://checkerframework.org/), from
@@ -92,7 +92,8 @@ public <T> @NonNull T first(List<T> values) { // JSpecify
 ```
 
 The reason is the compiler of Eclipse, which the Java extension of VS Code uses too. Unlike `javac`,
-it does not take an annotation that applies to methods after the type parameters: depending on the
-version of JetBrains' annotations, the code does not compile, or the method loses the annotation.
-Eclipse has [an open issue](https://github.com/eclipse-jdt/eclipse.jdt.core/issues/271) for this. An
-annotation that you wrote after the type parameters stays there.
+it does not take an annotation that applies to methods after the type parameters. With old versions of
+JetBrains' annotations, such as 13.0, which did not apply to types yet, the code does not compile; with
+newer ones the method loses the annotation. Eclipse has
+[an open issue](https://github.com/eclipse-jdt/eclipse.jdt.core/issues/271) for this. An annotation
+that you wrote after the type parameters stays there.
