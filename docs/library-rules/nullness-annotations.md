@@ -91,21 +91,33 @@ public <T> @NotNull T first(List<T> values) {
 ```
 
 `javac` accepts this with every version of JetBrains' annotations. The compiler of Eclipse, which the
-Java extension of VS Code uses too, does not accept it with version 13.0 or with `annotations-java5`,
-whose annotations do not apply to types:
+Java extension of VS Code uses too, does not accept it in two cases. Eclipse has
+[an issue](https://github.com/eclipse-jdt/eclipse.jdt.core/issues/271) for this, open since 2022. Until
+it is fixed, change the code as below or compile with `javac`.
+
+**Version 13.0 of the annotations, or `annotations-java5`.** These do not apply to types:
 
 ```
 The annotation @NotNull is disallowed for this location
 ```
 
-Version 13.0 is from 2013, but the Kotlin standard library still brings it. If you see this error, do
-one of these:
+Version 13.0 is from 2013, but the Kotlin standard library still brings it. Update
+`org.jetbrains:annotations` to 15.0 or later.
 
-- Update `org.jetbrains:annotations` to 15.0 or later.
-- Compile with `javac`.
-- Wait for the fix in Eclipse: it has
-  [an open issue](https://github.com/eclipse-jdt/eclipse.jdt.core/issues/271) for this.
+**A return type written with a dot**, such as `Map.Entry<K, V>` or `java.util.List<T>`, with any version
+of the annotations. The message is one of these:
 
-With 15.0 or later the code compiles in Eclipse, but the class file has the annotation on the return
+```
+Type annotations are not allowed on type names used to access static members
+Illegally placed annotation: type annotations must directly precede the simple name of the type they are meant to affect (or the [] for arrays)
+```
+
+Import the type and use its simple name:
+
+```java
+public <K, V> @NotNull Entry<K, V> first(Map<K, V> values) {
+```
+
+In all other cases the code compiles in Eclipse, but the class file has the annotation on the return
 type only, and not on the method as well. This matters only to tools that read JetBrains' annotations
 of methods from class files. The annotations of JSpecify and the Checker Framework are not affected.
