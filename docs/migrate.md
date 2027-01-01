@@ -5,7 +5,7 @@
 open-java-format formats with the code of palantir-java-format 2.98.0, under new names and built in
 the open. The output is the same except for the changes below, each with the release that brought it,
 and any later change to it comes with a new minor version, see [Versions](about.md#versions).
-Anywhere else, switching produces no formatting diff. Since 21.0.0 they move enough code that
+Anywhere else, switching produces no formatting diff. Since 21.0.0 these changes move enough code that
 the switch is best taken with one reformatting run, in a commit of its own.
 
 - Since 2.98.0.3 ([#32](https://github.com/openjavaformat/open-java-format/issues/32),
