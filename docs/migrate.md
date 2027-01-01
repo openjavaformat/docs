@@ -66,8 +66,9 @@ the switch is best taken with one reformatting run, in a commit of its own.
 - Since 21.3.0 ([#393](https://github.com/openjavaformat/open-java-format/pull/393)): `@Nullable` and
   `@NonNull` of JSpecify and of the Checker Framework, and JetBrains' `@Nullable` and `@NotNull`, go
   next to the type they annotate, after the modifiers and on its line, so `@Nullable` above
-  `public String name()` becomes `public @Nullable String name()`. This is a change of style and not a
-  fix, see [Nullness annotations](library-rules/nullness-annotations.md).
+  `public String name()` becomes `public @Nullable String name()`. On a generic method, JetBrains' stop
+  before the type parameters. This is a change of style and not a fix, see
+  [Nullness annotations](library-rules/nullness-annotations.md).
 
 Checked on 341 source files, about 24,000 lines: palantir-java-format 2.98.0 and open-java-format
 2.98.0.2 give byte-identical output. On the JDK 21 sources, 2.98.0.3 reformats 5 of the files that
