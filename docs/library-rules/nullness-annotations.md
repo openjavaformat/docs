@@ -71,7 +71,8 @@ These stay as they were:
   are not on the list yet: [propose them](index.md#proposing-a-rule).
 - An annotation with a comment right after it, as in `@Nullable // until the first login`, because
   the comment may be about the annotation.
-- An annotation on a class, a constructor or an enum constant, where there is no type to move to.
+- An annotation on a class, a constructor, an enum constant or a `var`, where there is no type to move
+  to.
 - An annotation on a generic method outside of any class, because the Java compiler does not accept
   it after the type parameters there.
 
