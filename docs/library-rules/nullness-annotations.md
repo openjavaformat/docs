@@ -119,5 +119,6 @@ public <K, V> @NotNull Entry<K, V> first(Map<K, V> values) {
 ```
 
 In all other cases the code compiles in Eclipse, but the class file has the annotation on the return
-type only, and not on the method as well. This matters only to tools that read JetBrains' annotations
-of methods from class files. The annotations of JSpecify and the Checker Framework are not affected.
+type only, and not on the method as well. On a `void` method it has the annotation nowhere. This matters
+only to tools that read JetBrains' annotations of methods from class files. The annotations of JSpecify
+and the Checker Framework are not affected.
