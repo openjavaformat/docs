@@ -63,7 +63,8 @@ To six annotations, each of which says something about a type:
 
 The formatter knows them by the imports of the file, those of a whole package included, or by their
 qualified name. The rule covers the return types of methods and the types of fields, parameters,
-record components and local variables.
+record components, local variables and pattern variables. `void` and `var` count as types:
+`@Nullable final var user` becomes `final @Nullable var user`.
 
 These stay as they were:
 
@@ -72,8 +73,7 @@ These stay as they were:
   are not on the list yet: [propose them](index.md#proposing-a-rule).
 - An annotation with a comment right after it, as in `@Nullable // until the first login`, because
   the comment may be about the annotation.
-- An annotation on a class, a constructor, an enum constant or a `var`, where there is no type to move
-  to.
+- An annotation on a class, a constructor or an enum constant, where there is no type to move to.
 - An annotation on a generic method outside of any class, because the Java compiler does not accept
   it after the type parameters there.
 
