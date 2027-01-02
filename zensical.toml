@@ -40,6 +40,7 @@ nav = [
     "library-rules/index.md",
     { "Flogger" = "library-rules/flogger.md" },
     { "JBang" = "library-rules/jbang.md" },
+    { "Nullness annotations" = "library-rules/nullness-annotations.md" },
   ] },
   { "Migrate" = "migrate.md" },
   { "Manifesto" = "manifesto.md" },

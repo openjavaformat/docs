@@ -159,6 +159,8 @@ class Comments {
 
 - **Layout changes of our own come with a new minor version.** The output is the same as
   palantir-java-format 2.98.0's, except where it fixes a bug, such as a JBang script whose
-  directives the formatter broke. [Migrate](migrate.md#from-palantir-java-format) lists those
-  fixes, [Versions](about.md#versions) says which number moves for what, and the
+  directives the formatter broke, and for annotations such as
+  [JSpecify's `@Nullable`](library-rules/nullness-annotations.md), which go next to their type.
+  [Migrate](migrate.md#from-palantir-java-format) lists those changes,
+  [Versions](about.md#versions) says which number moves for what, and the
   [manifesto](manifesto.md) explains why output stability comes first.
